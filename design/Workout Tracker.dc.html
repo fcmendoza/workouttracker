@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E8EDF3;font-family:'Open Sans',system-ui,sans-serif;color:#14263A;-webkit-font-smoothing:antialiased}a{color:#1475C5}a:hover{color:#0A3C64}input{font-family:inherit}input:focus{outline:none}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start;padding:40px 24px">
+  <div style="width:390px;height:844px;border-radius:54px;background:#0F1B2A;padding:10px;box-shadow:0 30px 60px rgba(10,60,100,.18);flex:none">
+    <div style="position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#F3F6FA;display:flex;flex-direction:column">
+      <div style="height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 36px;font:600 15px Inter,sans-serif">
+        <span>9:41</span>
+        <div style="width:110px;height:30px;border-radius:20px;background:#0F1B2A;position:absolute;left:50%;top:10px;transform:translateX(-50%)"></div>
+        <div style="display:flex;gap:5px;align-items:center"><div style="width:17px;height:10px;border-radius:2px;background:#14263A;opacity:.85"></div><div style="width:24px;height:12px;border-radius:3px;border:1.5px solid #14263A;padding:1px"><div style="width:75%;height:100%;background:#14263A;border-radius:1px"></div></div></div>
+      </div>
+
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+
+        <sc-if value="{{ isDay }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:none;padding:4px 20px 12px;display:flex;flex-direction:column;gap:2px">
+            <div style="height:32px;display:flex;align-items:center;justify-content:space-between">
+              <sc-if value="{{ dayFromHistory }}"><button onClick="{{ back }}" style="border:0;background:none;padding:0;display:flex;align-items:center;gap:4px;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer"><img src="icons/back.svg" style="width:20px;height:20px"></img>History</button></sc-if>
+              <sc-if value="{{ showJumpToday }}"><button onClick="{{ goToday }}" style="border:0;background:none;padding:0;display:flex;align-items:center;gap:4px;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer"><img src="icons/back.svg" style="width:20px;height:20px"></img>Today</button></sc-if>
+              <sc-if value="{{ showNoBack }}"><span></span></sc-if>
+              <sc-if value="{{ hasEntries }}"><button onClick="{{ toggleEdit }}" style="border:0;background:none;padding:0;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer">{{ editLabel }}</button></sc-if>
+            </div>
+            <div style="font:700 32px/1.15 'Open Sans';letter-spacing:-.5px">{{ dayTitle }}</div>
+            <button onClick="{{ openDayPicker }}" aria-label="Change date" style="align-self:flex-start;border:0;background:none;padding:2px 0;display:flex;align-items:center;gap:4px;font:400 14px 'Open Sans';color:#5B6B7C;cursor:pointer" style-hover="color:#1475C5">{{ daySub }}<span style="font:600 11px Inter;color:#1475C5">▾</span></button>
+            <sc-if value="{{ hasEntries }}"><div style="margin-top:8px;align-self:flex-start;font:600 12px Inter;color:#0A3C64;background:#E6F1FB;border-radius:999px;padding:5px 11px">{{ dayTotal }}</div></sc-if>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ entries }}" as="e" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px">
+                <sc-if value="{{ e.edit }}">
+                  <button onClick="{{ e.remove }}" aria-label="Remove" style="flex:none;width:28px;height:28px;border-radius:14px;border:0;background:#C62828;color:#fff;font:700 18px/1 Inter;cursor:pointer">−</button>
+                </sc-if>
+                <div onClick="{{ e.open }}" style="flex:1;min-width:0;background:#fff;border:1px solid #CCD8E5;border-radius:12px;box-shadow:0 1px 3px rgba(10,60,100,.06);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer" style-hover="border-color:#9DB8D3">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font:600 16px 'Open Sans'">{{ e.name }}</span><span style="font:600 11px 'Open Sans';color:#0A3C64;background:#E6F1FB;border-radius:999px;padding:2px 8px">{{ e.tag }}</span></div>
+                    <div style="font:500 15px Inter;color:#14263A;letter-spacing:.1px">{{ e.summary }}</div>
+                    <div style="font:400 12px 'Open Sans';color:#5B6B7C">{{ e.meta }}</div>
+                  </div>
+                  <sc-if value="{{ e.notEdit }}"><span style="font:400 24px/1 Inter;color:#9DB0C3">›</span></sc-if>
+                </div>
+                <sc-if value="{{ e.edit }}">
+                  <div style="flex:none;display:flex;flex-direction:column;gap:4px">
+                    <button onClick="{{ e.up }}" disabled="{{ e.isFirst }}" style="width:32px;height:32px;border-radius:8px;border:1px solid #CCD8E5;background:#fff;color:#1475C5;font:600 13px Inter;cursor:pointer">▲</button>
+                    <button onClick="{{ e.down }}" disabled="{{ e.isLast }}" style="width:32px;height:32px;border-radius:8px;border:1px solid #CCD8E5;background:#fff;color:#1475C5;font:600 13px Inter;cursor:pointer">▼</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ emptyDay }}">
+              <div style="padding:40px 20px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center">
+                <div style="font:600 16px 'Open Sans'">No exercises yet</div>
+                <div style="font:400 14px 'Open Sans';color:#5B6B7C">Add the first exercise for this day.</div>
+              </div>
+            </sc-if>
+            <button onClick="{{ openAdd }}" style="margin-top:4px;height:48px;border-radius:999px;border:1.5px dashed #9DB8D3;background:transparent;color:#1475C5;font:600 15px 'Open Sans';display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer" style-hover="background:#E6F1FB"><img src="icons/add.svg" style="width:20px;height:20px"></img>Add exercise</button>
+            <label style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+              <span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase;padding-left:4px">Day notes</span>
+              <textarea value="{{ dayNote }}" onChange="{{ onDayNote }}" rows="3" placeholder="How did it feel? Sleep, energy, anything else" style="resize:none;border:1px solid #CCD8E5;border-radius:12px;background:#fff;padding:12px 14px;font:400 14px/1.45 'Open Sans';color:#14263A" style-focus="border-color:#1475C5;box-shadow:0 0 0 3px rgba(20,117,197,.15)"></textarea>
+            </label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isEx }}">
+          <div style="flex:none;padding:4px 20px 12px;display:flex;flex-direction:column;gap:6px">
+            <div style="height:32px;display:flex;align-items:center">
+              <button onClick="{{ back }}" style="border:0;background:none;padding:0;display:flex;align-items:center;gap:4px;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer"><img src="icons/back.svg" style="width:20px;height:20px"></img>{{ exBack }}</button>
+            </div>
+            <div style="font:700 26px/1.2 'Open Sans';letter-spacing:-.3px;text-wrap:pretty">{{ exName }}</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span style="font:600 11px 'Open Sans';color:#0A3C64;background:#E6F1FB;border-radius:999px;padding:3px 9px">{{ exTag }}</span>
+              <span style="font:400 13px 'Open Sans';color:#5B6B7C">{{ exTotals }}</span>
+            </div>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ showLast }}">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border-radius:10px;background:#E6F1FB">
+                <span style="font:600 12px 'Open Sans';color:#0A3C64;white-space:nowrap">{{ lastLabel }}</span>
+                <span style="font:500 14px Inter;color:#0A3C64;text-align:right">{{ lastSummary }}</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isTable }}">
+              <div style="background:#fff;border:1px solid #CCD8E5;border-radius:12px;box-shadow:0 1px 3px rgba(10,60,100,.06);overflow:hidden">
+                <div style="display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;padding:10px 12px;background:#EEF5FC;font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">
+                  <span>Set</span><span>Reps</span><span>{{ lbHeader }}</span><span></span>
+                </div>
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+                  <div style="border-top:1px solid #E3EAF2;padding:8px 12px;display:flex;flex-direction:column;gap:6px">
+                    <div style="display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center">
+                      <span style="font:600 14px Inter;color:#5B6B7C">{{ r.n }}</span>
+                      <input value="{{ r.reps }}" onChange="{{ r.onReps }}" inputMode="decimal" placeholder="0" style="height:40px;width:100%;border:1px solid #CCD8E5;border-radius:5px;padding:0 10px;font:600 17px Inter;color:#14263A;background:#fff" style-focus="border-color:#1475C5;box-shadow:0 0 0 3px rgba(20,117,197,.15)"></input>
+                      <input value="{{ r.lb }}" onChange="{{ r.onLb }}" inputMode="decimal" placeholder="{{ lbPlaceholder }}" style="height:40px;width:100%;border:1px solid #CCD8E5;border-radius:5px;padding:0 10px;font:600 17px Inter;color:#14263A;background:#fff" style-focus="border-color:#1475C5;box-shadow:0 0 0 3px rgba(20,117,197,.15)"></input>
+                      <button onClick="{{ r.onMore }}" aria-label="Set options" style="width:40px;height:40px;border:0;background:none;color:#5B6B7C;font:700 18px Inter;cursor:pointer;border-radius:8px" style-hover="background:#F3F6FA">···</button>
+                    </div>
+                    <sc-if value="{{ r.hasNote }}"><div style="margin-left:52px;font:400 12px 'Open Sans';color:#5B6B7C;font-style:italic">{{ r.note }}</div></sc-if>
+                  </div>
+                </sc-for>
+                <button onClick="{{ addSet }}" style="width:100%;height:48px;border:0;border-top:1px solid #E3EAF2;background:#fff;color:#1475C5;font:600 15px 'Open Sans';display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer" style-hover="background:#F6FAFE"><img src="icons/add.svg" style="width:18px;height:18px"></img>{{ addSetLabel }}</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isStepper }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+                  <div onClick="{{ r.onMore }}" style="background:#fff;border:1px solid #CCD8E5;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:14px;cursor:pointer" style-hover="border-color:#9DB8D3">
+                    <span style="width:28px;height:28px;border-radius:14px;background:#EEF5FC;color:#0A3C64;font:600 13px Inter;display:flex;align-items:center;justify-content:center;flex:none">{{ r.n }}</span>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                      <div style="display:flex;align-items:baseline;gap:6px"><span style="font:600 20px Inter">{{ r.reps }}</span><span style="font:400 13px 'Open Sans';color:#5B6B7C">reps</span><span style="font:500 14px Inter;color:#5B6B7C;margin-left:6px">{{ r.weightText }}</span></div>
+                      <sc-if value="{{ r.hasNote }}"><div style="font:400 12px 'Open Sans';color:#5B6B7C;font-style:italic">{{ r.note }}</div></sc-if>
+                    </div>
+                    <span style="font:400 22px/1 Inter;color:#9DB0C3">›</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ noSets }}"><div style="padding:24px 0;text-align:center;font:400 14px 'Open Sans';color:#5B6B7C">No sets yet. Log your first one below.</div></sc-if>
+              </div>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ isStepper }}">
+            <div style="flex:none;background:#fff;border-top:1px solid #CCD8E5;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -4px 16px rgba(10,60,100,.06)">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">Reps</span>
+                  <div style="display:flex;align-items:center;border:1px solid #CCD8E5;border-radius:999px;height:48px;overflow:hidden">
+                    <button onClick="{{ decR }}" style="width:44px;height:100%;border:0;background:#F3F6FA;color:#1475C5;font:600 22px Inter;cursor:pointer">−</button>
+                    <input value="{{ draftReps }}" onChange="{{ onDraftReps }}" inputMode="decimal" style="flex:1;min-width:0;height:100%;border:0;text-align:center;font:700 20px Inter;color:#14263A"></input>
+                    <button onClick="{{ incR }}" style="width:44px;height:100%;border:0;background:#F3F6FA;color:#1475C5;font:600 22px Inter;cursor:pointer">+</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">{{ lbHeader }}</span>
+                  <div style="display:flex;align-items:center;border:1px solid #CCD8E5;border-radius:999px;height:48px;overflow:hidden">
+                    <button onClick="{{ decL }}" style="width:44px;height:100%;border:0;background:#F3F6FA;color:#1475C5;font:600 22px Inter;cursor:pointer">−</button>
+                    <input value="{{ draftLb }}" onChange="{{ onDraftLb }}" inputMode="decimal" placeholder="{{ lbPlaceholder }}" style="flex:1;min-width:0;height:100%;border:0;text-align:center;font:700 20px Inter;color:#14263A"></input>
+                    <button onClick="{{ incL }}" style="width:44px;height:100%;border:0;background:#F3F6FA;color:#1475C5;font:600 22px Inter;cursor:pointer">+</button>
+                  </div>
+                </div>
+              </div>
+              <button onClick="{{ logSet }}" style="height:50px;border-radius:999px;border:0;background:#1475C5;color:#fff;font:600 16px 'Open Sans';cursor:pointer" style-hover="background:#0F63A8" style-active="background:#0A3C64">{{ logLabel }}</button>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ isHistory }}">
+          <div style="flex:none;padding:36px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="font:700 32px/1.15 'Open Sans';letter-spacing:-.5px">History</div>
+            <button onClick="{{ openHistoryPicker }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid #9DB8D3;background:#fff;color:#1475C5;font:600 13px 'Open Sans';display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap" style-hover="background:#E6F1FB"><img src="icons/add.svg" style="width:18px;height:18px"></img>Log past workout</button>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 20px">
+            <div style="background:#fff;border:1px solid #CCD8E5;border-radius:12px;box-shadow:0 1px 3px rgba(10,60,100,.06);overflow:hidden">
+              <sc-for list="{{ historyDays }}" as="d" hint-placeholder-count="6">
+                <div onClick="{{ d.open }}" style="padding:12px 16px;border-bottom:1px solid #E3EAF2;display:flex;gap:14px;align-items:center;cursor:pointer" style-hover="background:#F6FAFE">
+                  <div style="width:46px;flex:none;display:flex;flex-direction:column;align-items:center;gap:0">
+                    <span style="font:600 11px 'Open Sans';color:#5B6B7C;text-transform:uppercase;letter-spacing:.4px">{{ d.wd }}</span>
+                    <span style="font:700 20px/1.2 Inter;color:#0A3C64">{{ d.md }}</span>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                    <sc-for list="{{ d.lines }}" as="l">
+                      <div style="display:flex;justify-content:space-between;gap:8px"><span style="font:600 14px 'Open Sans'">{{ l.name }}</span><span style="font:500 13px Inter;color:#5B6B7C;white-space:nowrap">{{ l.summary }}</span></div>
+                    </sc-for>
+                  </div>
+                  <span style="font:400 22px/1 Inter;color:#9DB0C3">›</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isProgress }}">
+          <div style="flex:none;padding:36px 20px 12px;display:flex;flex-direction:column;gap:14px">
+            <div style="font:700 32px/1.15 'Open Sans';letter-spacing:-.5px">Progress</div>
+            <div style="display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scrollbar-width:none">
+              <sc-for list="{{ exTabs }}" as="t" hint-placeholder-count="4">
+                <button onClick="{{ t.pick }}" style="flex:none;height:34px;padding:0 14px;border:1px solid #CCD8E5;border-radius:999px;font:600 13px 'Open Sans';white-space:nowrap;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.sh }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 20px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ hasSessions }}">
+              <div style="background:#fff;border:1px solid #CCD8E5;border-radius:12px;box-shadow:0 1px 3px rgba(10,60,100,.06);padding:16px 14px 10px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 2px">
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <span style="font:400 12px 'Open Sans';color:#5B6B7C">{{ metricLabel }}</span>
+                    <span style="font:700 28px/1.1 Inter;color:#14263A">{{ latestVal }}</span>
+                    <span style="font:500 12px 'Open Sans';color:{{ deltaColor }}">{{ deltaText }}</span>
+                  </div>
+                  <div style="display:flex;border:1px solid #CCD8E5;border-radius:999px;padding:2px">
+                    <sc-for list="{{ metricTabs }}" as="m">
+                      <button onClick="{{ m.pick }}" style="height:26px;padding:0 8px;border:0;border-radius:999px;font:600 11px 'Open Sans';white-space:nowrap;cursor:pointer;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="position:relative">
+                <sc-for list="{{ gridLines }}" as="g">
+                  <div style="position:absolute;left:0;width:6%;text-align:right;transform:translateY(-50%);top:{{ g.top }};font:500 10px Inter;color:#8A99A8">{{ g.label }}</div>
+                </sc-for>
+                <sc-for list="{{ dots }}" as="p">
+                  <div style="position:absolute;top:91%;transform:translateX(-50%);left:{{ p.left }};font:500 10px Inter;color:#8A99A8;white-space:nowrap">{{ p.label }}</div>
+                </sc-for>
+                <svg viewBox="0 0 322 170" style="width:100%;height:auto;display:block">
+                  <sc-for list="{{ gridLines }}" as="g">
+                    <line x1="28" x2="314" y1="{{ g.y }}" y2="{{ g.y }}" stroke="#E3EAF2" stroke-width="1"></line>
+                  </sc-for>
+                  <path d="{{ areaPath }}" fill="rgba(20,117,197,.08)"></path>
+                  <polyline points="{{ linePts }}" fill="none" stroke="#1475C5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+                  <sc-for list="{{ dots }}" as="p">
+                    <circle cx="{{ p.cx }}" cy="{{ p.cy }}" r="{{ p.r }}" fill="#fff" stroke="#1475C5" stroke-width="2"></circle>
+                  </sc-for>
+                </svg>
+                </div>
+              </div>
+              <div style="background:#fff;border:1px solid #CCD8E5;border-radius:12px;overflow:hidden">
+                <sc-for list="{{ sessionRows }}" as="s">
+                  <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #E3EAF2">
+                    <span style="width:78px;flex:none;font:600 13px 'Open Sans'">{{ s.date }}</span>
+                    <span style="flex:1;min-width:0;font:500 13px Inter;color:#5B6B7C">{{ s.summary }}</span>
+                    <span style="font:700 14px Inter;color:#0A3C64">{{ s.val }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noSessions }}">
+              <div style="padding:48px 20px;text-align:center;display:flex;flex-direction:column;gap:6px">
+                <div style="font:600 16px 'Open Sans'">Nothing logged yet</div>
+                <div style="font:400 14px 'Open Sans';color:#5B6B7C">Log this exercise on a workout day to see a trend.</div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="flex:none;height:84px;background:rgba(255,255,255,.96);border-top:1px solid #CCD8E5;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 26px">
+        <button onClick="{{ goToday }}" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:{{ tabTodayOp }}"><img src="icons/list.svg" style="width:24px;height:24px"></img><span style="font:600 10.5px 'Open Sans';color:{{ tabTodayFg }}">Today</span></button>
+        <button onClick="{{ goHistory }}" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:{{ tabHistoryOp }}"><img src="icons/history.svg" style="width:24px;height:24px"></img><span style="font:600 10.5px 'Open Sans';color:{{ tabHistoryFg }}">History</span></button>
+        <button onClick="{{ goProgress }}" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:{{ tabProgressOp }}"><img src="icons/charts.svg" style="width:24px;height:24px"></img><span style="font:600 10.5px 'Open Sans';color:{{ tabProgressFg }}">Progress</span></button>
+      </div>
+      <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#14263A"></div>
+
+      <sc-if value="{{ sheetOpen }}">
+        <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(15,27,42,.35);z-index:10"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:16px 16px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 30px rgba(10,60,100,.15)">
+          <div style="width:36px;height:5px;border-radius:3px;background:#CCD8E5;align-self:center"></div>
+          <sc-if value="{{ isAddSheet }}">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 18px 'Open Sans'">Add exercise</span><button onClick="{{ closeSheet }}" style="border:0;background:none;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer">Cancel</button></div>
+            <div style="display:flex;flex-direction:column;border:1px solid #CCD8E5;border-radius:12px;overflow:auto;max-height:560px">
+              <sc-for list="{{ addOptions }}" as="o" hint-placeholder-count="3">
+                <div onClick="{{ o.pick }}" style="padding:14px 16px;border-bottom:1px solid #E3EAF2;display:flex;align-items:center;gap:12px;cursor:pointer" style-hover="background:#F6FAFE">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+                    <div style="display:flex;gap:8px;align-items:center"><span style="font:600 15px 'Open Sans'">{{ o.name }}</span><span style="font:600 11px 'Open Sans';color:#0A3C64;background:#E6F1FB;border-radius:999px;padding:2px 8px">{{ o.tag }}</span></div>
+                    <span style="font:400 12px 'Open Sans';color:#5B6B7C">{{ o.last }}</span>
+                  </div>
+                  <sc-if value="{{ o.inDay }}"><img src="icons/check.svg" style="width:20px;height:20px"></img></sc-if>
+                  <sc-if value="{{ o.notInDay }}"><img src="icons/add.svg" style="width:20px;height:20px"></img></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isDateSheet }}">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 18px 'Open Sans'">{{ dateSheetTitle }}</span><button onClick="{{ closeSheet }}" style="border:0;background:none;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer">Cancel</button></div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <button onClick="{{ calPrev }}" aria-label="Previous month" style="width:40px;height:40px;border-radius:20px;border:1px solid #CCD8E5;background:#fff;color:#1475C5;font:600 18px Inter;cursor:pointer">‹</button>
+              <span style="font:600 16px 'Open Sans'">{{ calTitle }}</span>
+              <button onClick="{{ calNext }}" disabled="{{ calNextDisabled }}" aria-label="Next month" style="width:40px;height:40px;border-radius:20px;border:1px solid #CCD8E5;background:#fff;color:#1475C5;font:600 18px Inter;cursor:pointer;opacity:{{ calNextOp }}">›</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center">
+              <sc-for list="{{ calWeekdays }}" as="w"><span style="font:600 11px 'Open Sans';color:#8A99A8;padding:2px 0">{{ w }}</span></sc-for>
+              <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35">
+                <button onClick="{{ c.pick }}" disabled="{{ c.disabled }}" style="height:44px;border:0;border-radius:22px;background:{{ c.bg }};color:{{ c.fg }};border:{{ c.border }};font:600 15px Inter;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;visibility:{{ c.vis }}">
+                  <span>{{ c.label }}</span>
+                  <span style="width:5px;height:5px;border-radius:3px;background:{{ c.dot }}"></span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:14px;align-items:center;font:400 12px 'Open Sans';color:#5B6B7C"><span style="display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:3px;background:#1475C5"></span>Has a workout</span><span>Future dates are disabled</span></div>
+          </sc-if>
+          <sc-if value="{{ isSetSheet }}">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 18px 'Open Sans'">{{ sheetTitle }}</span><button onClick="{{ closeSheet }}" style="border:0;background:none;color:#1475C5;font:600 15px 'Open Sans';cursor:pointer">Cancel</button></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">Reps</span><input value="{{ edReps }}" onChange="{{ onEdReps }}" inputMode="decimal" style="height:48px;border:1px solid #CCD8E5;border-radius:5px;padding:0 12px;font:700 20px Inter;color:#14263A" style-focus="border-color:#1475C5"></input></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">{{ lbHeader }}</span><input value="{{ edLb }}" onChange="{{ onEdLb }}" inputMode="decimal" placeholder="{{ lbPlaceholder }}" style="height:48px;border:1px solid #CCD8E5;border-radius:5px;padding:0 12px;font:700 20px Inter;color:#14263A" style-focus="border-color:#1475C5"></input></label>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:600 11px 'Open Sans';color:#5B6B7C;letter-spacing:.4px;text-transform:uppercase">Note</span><input value="{{ edNote }}" onChange="{{ onEdNote }}" placeholder="e.g. Extra set after 1 hour" style="height:44px;border:1px solid #CCD8E5;border-radius:5px;padding:0 12px;font:400 15px 'Open Sans';color:#14263A" style-focus="border-color:#1475C5"></input></label>
+            <div style="display:flex;gap:10px">
+              <button onClick="{{ deleteSet }}" style="height:48px;padding:0 20px;border-radius:999px;border:1px solid #E7B4B4;background:#fff;color:#C62828;font:600 15px 'Open Sans';cursor:pointer">Delete</button>
+              <button onClick="{{ saveSet }}" style="flex:1;height:48px;border-radius:999px;border:0;background:#1475C5;color:#fff;font:600 15px 'Open Sans';cursor:pointer" style-hover="background:#0F63A8">Save</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="max-width:320px;flex:1 1 260px;padding-top:24px;display:flex;flex-direction:column;gap:14px;font:400 13px/1.55 'Open Sans';color:#3E5063">
+    <div style="font:700 18px 'Open Sans';color:#14263A">Workout log prototype</div>
+    <div>Seeded with your full log, 9/22 to 11/29/2026. Today (Mon 11/30) starts empty; past days are in History.</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font:600 12px 'Open Sans';color:#14263A;text-transform:uppercase;letter-spacing:.4px">Assumptions</div>
+      <div>Reps accept decimals (6.3), kept as you log them.</div>
+      <div>Pull-ups and dips default to bodyweight; the weight field is optional added lb.</div>
+      <div>Notes like "extra set after 1 hour", "drop set", "mix" and "with help" sit on the set they describe. "No handle" is on every set of that session.</div>
+      <div>Crunch "45→40 lb" is logged as 45 lb with a note that it dropped to 40.</div>
+      <div>Weighted exercises get a Volume (reps × lb) chart in Progress.</div>
+    </div>
+    <div>Use Tweaks to switch set entry between the inline table and the stepper composer.</div>
+    <button onClick="{{ reset }}" style="align-self:flex-start;height:34px;padding:0 14px;border-radius:999px;border:1px solid #CCD8E5;background:#fff;color:#1475C5;font:600 12px 'Open Sans';cursor:pointer">Reset sample data</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;entryMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Inline table&quot;,&quot;Stepper composer&quot;],&quot;default&quot;:&quot;Stepper composer&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showLastSession&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;weightStep&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:25,&quot;unit&quot;:&quot;lb&quot;,&quot;tsType&quot;:&quot;number&quot;}}">
+const KEY = 'wt-proto-v3';
+const TODAY = '2026-11-30';
+const EX = {
+  pullups: { name: 'Pull-ups', short: 'Pull-ups', tag: 'Bodyweight', bw: true, lb: '' },
+  dips: { name: 'Dips', short: 'Dips', tag: 'Bodyweight', bw: true, lb: '' },
+  lateral: { name: 'Lateral Dumbbell Raise', short: 'Lateral raise', tag: 'Cable machine', lb: '5' },
+  deltoid: { name: 'Deltoid Raise', short: 'Deltoid raise', tag: 'Machine', lb: '5' },
+  triceps: { name: 'Triceps', short: 'Triceps', tag: 'Cable machine', lb: '10' },
+  shrugs: { name: 'Shrugs', short: 'Shrugs', tag: 'Plates', lb: '35' },
+  hipabd: { name: 'Hip Abduction', short: 'Hip abduction', tag: 'Machine', lb: '100' },
+  crunch: { name: 'Hip Abduction Crunch', short: 'Crunch', tag: 'Machine', lb: '40' }
+};
+const ORDER = ['pullups', 'dips', 'lateral', 'deltoid', 'triceps', 'shrugs', 'hipabd', 'crunch'];
+const XS = 'Extra set after 1 hour';
+const LOG = {
+  pullups: [['10-25', [6.5, 5, 4.5]], ['10-30', [6.3, 5, 5]], ['11-06', [5.8, 4, 2]], ['11-13', [6, 4, 2, 4]], ['11-20', [5.4, 5.3, 4.4, [2.5, '', XS]]], ['11-24', [6.1, 5.3, 4.1, [3.7, '', XS]]], ['11-29', [6, 6, 5]]],
+  dips: [['11-25', [12, 8]], ['11-27', [10, 8]]],
+  lateral: [['10-27', [15, 18]], ['11-01', [18, 20]], ['11-06', [18, 18]], ['11-13', [16, 18, [20, 5, 'Drop set']]], ['11-20', [19, 20]], ['11-24', [20, 22]]],
+  deltoid: [['11-29', [18, 20, 20]]],
+  triceps: [['11-03', [14, 14]], ['11-08', [10, 11], 'No handle'], ['11-13', [12, 10], 'No handle'], ['11-20', [10, 12, 9], 'No handle'], ['11-27', [10, 10]]],
+  shrugs: [['11-03', [15, 15]], ['11-08', [[20, 25], 16]], ['11-13', [12, 12]], ['11-20', [16, 16]], ['11-24', [18, 18]]],
+  hipabd: [
+    ['09-22', [[30, 100], [28, 130], [22, 145]]], ['09-29', [[30, 100], [20, 130], [20, 145]]], ['10-06', [[30, 100], [24, 130], [12, 145]]],
+    ['10-09', [[30, 100], [30, 130, 'Mix'], [30, 145, 'Mix'], [8, 160]]], ['10-16', [[30, 105], [18, 130], [20, 130, 'Mix'], [10, 150]]],
+    ['10-17', [[28, 100], [25, 120, 'Mix']]], ['10-23', [[32, 100], [24, 130], [16, 145, 'Mix']]], ['10-30', [[20, 100], [24, 135], [16, 145]]],
+    ['11-06', [[20, 100], [24, 135], [16, 135]]], ['11-10', [[25, 100], [24, 135], [16, 135]]], ['11-17', [[27, 125], [20, 135, 'With help']]],
+    ['11-24', [[30, 115], [26, 125, 'With help']]], ['11-27', [[30, 120], [30, 125, 'With less help']]]
+  ],
+  crunch: [['11-29', [[22, 40], [22, 45, 'Dropped to 40 lb mid-set'], [20, 45, 'Dropped to 40 lb mid-set, with help']]]]
+};
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function seed() {
+  const map = {};
+  ORDER.forEach(ex => (LOG[ex] || []).forEach(([md, sets, allNote]) => {
+    const date = '2026-' + md;
+    const d = map[date] || (map[date] = { date, note: '', entries: [] });
+    d.entries.push({
+      id: date + '-' + ex, ex,
+      sets: sets.map(x => {
+        const [r, lb, note] = Array.isArray(x) ? x : [x];
+        return { reps: String(r), lb: lb === undefined ? EX[ex].lb : String(lb), note: note || allNote || '' };
+      })
+    });
+  }));
+  return Object.values(map).sort((a, b) => b.date.localeCompare(a.date));
+}
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const short = s => { const d = pd(s); return WD[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); };
+const num = v => parseFloat(v) || 0;
+const fn = n => String(Math.round(n * 10) / 10);
+const setLabel = (st, ex) => {
+  const r = st.reps || '0', lb = num(st.lb);
+  if (ex.bw) return lb ? r + '+' + fn(lb) : r;
+  return lb ? r + '×' + fn(lb) : r;
+};
+const summary = (e) => e.sets.length ? e.sets.map(s => setLabel(s, EX[e.ex])).join(' · ') : 'No sets yet';
+
+class Component extends DCLogic {
+  state = (() => {
+    let days = null;
+    try { days = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    return { days: days || seed(), tab: 'today', view: { name: 'day', dayId: TODAY }, edit: false, sheet: null, editing: null, draft: null, pEx: 'pullups', metric: 'top' };
+  })();
+
+  openPicker(src, dayId) { const d = pd(dayId); this.setState({ sheet: 'date', edit: false, cal: { y: d.getFullYear(), m: d.getMonth(), src } }); }
+  save(days) { this.setState({ days }); try { localStorage.setItem(KEY, JSON.stringify(days)); } catch (e) {} }
+  getDay(id) { return this.state.days.find(d => d.date === id) || { date: id, entries: [] }; }
+  updateDay(id, f) {
+    const days = this.state.days.slice();
+    const i = days.findIndex(d => d.date === id);
+    const d = i >= 0 ? { date: id, note: days[i].note || '', entries: days[i].entries.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s })) })) } : { date: id, entries: [] };
+    f(d);
+    if (i >= 0) days[i] = d; else days.push(d);
+    days.sort((a, b) => b.date.localeCompare(a.date));
+    this.save(days.filter(x => x.entries.length || x.note || x.date === TODAY));
+  }
+  updEntry(f) { const v = this.state.view; this.updateDay(v.dayId, d => { const e = d.entries.find(x => x.id === v.entryId); if (e) f(e); }); }
+  lastSession(ex, before) {
+    for (const d of this.state.days) {
+      if (d.date >= before) continue;
+      const e = d.entries.find(x => x.ex === ex && x.sets.length);
+      if (e) return { date: d.date, e };
+    }
+    return null;
+  }
+
+  renderVals() {
+    const s = this.state, v = s.view;
+    const isTable = (this.props.entryMode ?? 'Inline table') === 'Inline table';
+    const showLastProp = this.props.showLastSession ?? true;
+    const inc = this.props.weightStep ?? 5;
+    const go = (tab) => {
+      const view = tab === 'today' ? { name: 'day', dayId: TODAY } : { name: tab };
+      this.setState({ tab, view, edit: false, sheet: null });
+    };
+    const out = {
+      goToday: () => go('today'), goHistory: () => go('history'), goProgress: () => go('progress'),
+      tabTodayOp: s.tab === 'today' ? 1 : 0.5, tabTodayFg: s.tab === 'today' ? '#1475C5' : '#5B6B7C',
+      tabHistoryOp: s.tab === 'history' ? 1 : 0.5, tabHistoryFg: s.tab === 'history' ? '#1475C5' : '#5B6B7C',
+      tabProgressOp: s.tab === 'progress' ? 1 : 0.5, tabProgressFg: s.tab === 'progress' ? '#1475C5' : '#5B6B7C',
+      isTable, isStepper: !isTable,
+      isDay: v.name === 'day', isEx: v.name === 'exercise', isHistory: v.name === 'history', isProgress: v.name === 'progress',
+      sheetOpen: !!s.sheet, isAddSheet: s.sheet === 'add', isSetSheet: s.sheet === 'set', isDateSheet: s.sheet === 'date',
+      openHistoryPicker: () => this.openPicker('history', TODAY),
+      closeSheet: () => this.setState({ sheet: null, editing: null }),
+      reset: () => { try { localStorage.removeItem(KEY); } catch (e) {} this.setState({ days: seed(), tab: 'today', view: { name: 'day', dayId: TODAY }, edit: false, sheet: null, draft: null }); },
+      back: () => {
+        if (v.name === 'exercise') this.setState({ view: { name: 'day', dayId: v.dayId, from: v.from }, draft: null });
+        else this.setState({ view: { name: 'history' } });
+      }
+    };
+
+    if (v.name === 'day' || v.name === 'exercise') {
+      const day = this.getDay(v.dayId);
+      const d = pd(v.dayId);
+      const n = day.entries.length;
+      Object.assign(out, {
+        dayFromHistory: v.from === 'history',
+        showJumpToday: v.from !== 'history' && v.dayId !== TODAY,
+        showNoBack: v.from !== 'history' && v.dayId === TODAY,
+        openDayPicker: () => this.openPicker('day', v.dayId),
+        dayTitle: v.dayId === TODAY ? 'Today' : WDL[d.getDay()],
+        daySub: (v.dayId === TODAY ? WDL[d.getDay()] + ', ' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(),
+        hasEntries: n > 0, emptyDay: n === 0,
+        dayTotal: (() => { const st = day.entries.reduce((a, e) => a + e.sets.length, 0), r = day.entries.reduce((a, e) => a + e.sets.reduce((x, y) => x + num(y.reps), 0), 0); return n + (n === 1 ? ' exercise' : ' exercises') + ' · ' + st + ' sets · ' + fn(r) + ' reps'; })(),
+        dayNote: day.note || '',
+        onDayNote: (ev) => { const val = ev.target.value; this.updateDay(v.dayId, dd => { dd.note = val; }); },
+        editLabel: s.edit ? 'Done' : 'Edit',
+        toggleEdit: () => this.setState({ edit: !s.edit }),
+        openAdd: () => this.setState({ sheet: 'add', edit: false }),
+        entries: day.entries.map((e, i) => {
+          const ex = EX[e.ex];
+          const tot = e.sets.reduce((a, b) => a + num(b.reps), 0);
+          const move = (dir) => this.updateDay(v.dayId, dd => { const t = dd.entries[i]; dd.entries[i] = dd.entries[i + dir]; dd.entries[i + dir] = t; });
+          return {
+            name: ex.name, tag: ex.tag, summary: summary(e),
+            meta: e.sets.length ? e.sets.length + ' sets · ' + fn(tot) + ' reps' : 'Tap to log sets',
+            edit: s.edit, notEdit: !s.edit, isFirst: i === 0, isLast: i === n - 1,
+            open: () => { if (!s.edit) this.setState({ view: { name: 'exercise', dayId: v.dayId, entryId: e.id, from: v.from }, draft: null }); },
+            remove: () => this.updateDay(v.dayId, dd => { dd.entries.splice(i, 1); if (!dd.entries.length) this.setState({ edit: false }); }),
+            up: () => i > 0 && move(-1), down: () => i < n - 1 && move(1)
+          };
+        }),
+        addOptions: ORDER.map(k => {
+          const ex = EX[k], inDay = day.entries.find(e => e.ex === k), last = this.lastSession(k, v.dayId);
+          return {
+            name: ex.name, tag: ex.tag, inDay: !!inDay, notInDay: !inDay,
+            last: inDay ? 'Already in this workout' : last ? 'Last: ' + short(last.date) + ' — ' + summary(last.e) : 'Not logged yet',
+            pick: () => {
+              let id = inDay && inDay.id;
+              if (!id) { id = v.dayId + '-' + Date.now(); this.updateDay(v.dayId, dd => dd.entries.push({ id, ex: k, sets: [] })); }
+              this.setState({ sheet: null, view: { name: 'exercise', dayId: v.dayId, entryId: id, from: v.from }, draft: null });
+            }
+          };
+        })
+      });
+
+      if (v.name === 'exercise') {
+        const e = day.entries.find(x => x.id === v.entryId) || { ex: 'pullups', sets: [] };
+        const ex = EX[e.ex];
+        const last = this.lastSession(e.ex, v.dayId);
+        const tot = e.sets.reduce((a, b) => a + num(b.reps), 0);
+        const lastSet = e.sets[e.sets.length - 1] || (last && last.e.sets[0]) || { reps: ex.bw ? '6' : '15', lb: ex.lb };
+        const draft = s.draft || { reps: lastSet.reps, lb: lastSet.lb };
+        const setDraft = (p) => this.setState({ draft: { ...draft, ...p } });
+        const step = (val, dlt) => fn(Math.max(0, num(val) + dlt));
+        const openSet = (i) => { const st = e.sets[i]; this.setState({ sheet: 'set', editing: { i, reps: st.reps, lb: st.lb, note: st.note } }); };
+        const ed = s.editing || {};
+        Object.assign(out, {
+          exBack: v.dayId === TODAY ? 'Today' : short(v.dayId),
+          exName: ex.name, exTag: ex.tag,
+          exTotals: e.sets.length ? e.sets.length + ' sets · ' + fn(tot) + ' reps' : 'No sets yet',
+          showLast: showLastProp && !!last,
+          lastLabel: last ? 'Last · ' + short(last.date) : '',
+          lastSummary: last ? summary(last.e) : '',
+          lbHeader: ex.bw ? '+ lb' : 'lb', lbPlaceholder: ex.bw ? 'BW' : '0',
+          noSets: e.sets.length === 0,
+          rows: e.sets.map((st, i) => ({
+            n: i + 1, reps: st.reps, lb: st.lb, note: st.note, hasNote: !!st.note,
+            weightText: ex.bw ? (num(st.lb) ? 'BW + ' + fn(num(st.lb)) + ' lb' : 'BW') : (num(st.lb) ? fn(num(st.lb)) + ' lb' : '—'),
+            onReps: (ev) => { const val = ev.target.value; this.updEntry(en => { en.sets[i].reps = val; }); },
+            onLb: (ev) => { const val = ev.target.value; this.updEntry(en => { en.sets[i].lb = val; }); },
+            onMore: () => openSet(i)
+          })),
+          addSetLabel: 'Add set ' + (e.sets.length + 1),
+          addSet: () => this.updEntry(en => { const l = en.sets[en.sets.length - 1]; en.sets.push({ reps: l ? l.reps : '', lb: l ? l.lb : '', note: '' }); }),
+          draftReps: draft.reps, draftLb: draft.lb,
+          onDraftReps: (ev) => setDraft({ reps: ev.target.value }),
+          onDraftLb: (ev) => setDraft({ lb: ev.target.value }),
+          decR: () => setDraft({ reps: step(draft.reps, -1) }), incR: () => setDraft({ reps: step(draft.reps, 1) }),
+          decL: () => { const x = step(draft.lb, -inc); setDraft({ lb: x === '0' && ex.bw ? '' : x }); },
+          incL: () => setDraft({ lb: step(draft.lb, inc) }),
+          logLabel: 'Log set ' + (e.sets.length + 1),
+          logSet: () => { if (!num(draft.reps)) return; this.updEntry(en => en.sets.push({ reps: draft.reps, lb: draft.lb, note: '' })); },
+          sheetTitle: 'Set ' + ((ed.i ?? 0) + 1),
+          edReps: ed.reps ?? '', edLb: ed.lb ?? '', edNote: ed.note ?? '',
+          onEdReps: (ev) => this.setState({ editing: { ...ed, reps: ev.target.value } }),
+          onEdLb: (ev) => this.setState({ editing: { ...ed, lb: ev.target.value } }),
+          onEdNote: (ev) => this.setState({ editing: { ...ed, note: ev.target.value } }),
+          saveSet: () => { this.updEntry(en => { en.sets[ed.i] = { reps: ed.reps, lb: ed.lb, note: ed.note }; }); this.setState({ sheet: null, editing: null }); },
+          deleteSet: () => { this.updEntry(en => { en.sets.splice(ed.i, 1); }); this.setState({ sheet: null, editing: null }); }
+        });
+      }
+    }
+
+    if (s.sheet === 'date' && s.cal) {
+      const { y, m, src } = s.cal;
+      const t = pd(TODAY), sel = src === 'day' ? v.dayId : null;
+      const has = new Set(s.days.filter(d => d.entries.length).map(d => d.date));
+      const lead = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < lead; i++) cells.push({ label: '', vis: 'hidden', disabled: true, bg: 'transparent', fg: '#14263A', border: '0', dot: 'transparent', pick: () => {} });
+      for (let d = 1; d <= dim; d++) {
+        const id = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const future = id > TODAY, isSel = id === sel, isToday = id === TODAY;
+        cells.push({
+          label: d, vis: 'visible', disabled: future,
+          bg: isSel ? '#1475C5' : 'transparent',
+          fg: isSel ? '#fff' : future ? '#C3CDD8' : '#14263A',
+          border: isToday && !isSel ? '1.5px solid #1475C5' : '0',
+          dot: has.has(id) ? (isSel ? '#fff' : '#1475C5') : 'transparent',
+          pick: () => { if (!future) this.setState({ sheet: null, cal: null, edit: false, view: { name: 'day', dayId: id, from: src === 'history' ? 'history' : (v.from === 'history' ? 'history' : undefined) } }); }
+        });
+      }
+      const atMax = y === t.getFullYear() && m === t.getMonth();
+      const shift = (dir) => { const nd = new Date(y, m + dir, 1); this.setState({ cal: { ...s.cal, y: nd.getFullYear(), m: nd.getMonth() } }); };
+      Object.assign(out, {
+        dateSheetTitle: src === 'history' ? 'Log past workout' : 'Go to date',
+        calTitle: MONL[m] + ' ' + y, calWeekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], calCells: cells,
+        calPrev: () => shift(-1), calNext: () => { if (!atMax) shift(1); },
+        calNextDisabled: atMax, calNextOp: atMax ? 0.35 : 1
+      });
+    }
+
+    if (v.name === 'history') {
+      out.historyDays = s.days.filter(d => d.entries.length).map(d => {
+        const dt = pd(d.date);
+        return {
+          wd: WD[dt.getDay()], md: (dt.getMonth() + 1) + '/' + dt.getDate(),
+          lines: d.entries.map(e => ({ name: EX[e.ex].name, summary: summary(e) })),
+          open: () => this.setState({ view: { name: 'day', dayId: d.date, from: 'history' }, edit: false })
+        };
+      });
+    }
+
+    if (v.name === 'progress') {
+      const k = s.pEx, kbw = !!EX[k].bw;
+      const metric = (kbw && s.metric === 'vol') ? 'top' : s.metric;
+      const sessions = s.days.slice().reverse().map(d => ({ date: d.date, e: d.entries.find(e => e.ex === k && e.sets.length) })).filter(x => x.e)
+        .map(x => { const r = x.e.sets.map(st => num(st.reps)); return { date: x.date, e: x.e, top: Math.max(...r), total: r.reduce((a, b) => a + b, 0), vol: x.e.sets.reduce((a, st) => a + num(st.reps) * num(st.lb), 0) }; });
+      const vals = sessions.map(x => x[metric]);
+      const unit = metric === 'vol' ? ' lb' : ' reps';
+      const rawMax = Math.max(...vals, 0) * 1.15;
+      const stepN = rawMax > 2000 ? 1000 : rawMax > 200 ? 100 : rawMax > 40 ? 10 : 2;
+      const max = Math.max(4, Math.ceil(rawMax / stepN) * stepN);
+      const L = 28, R = 314, T = 12, B = 144;
+      const xs = vals.map((_, i) => vals.length === 1 ? (L + R) / 2 : L + 8 + i * (R - L - 16) / (vals.length - 1));
+      const ys = vals.map(val => B - (val / max) * (B - T));
+      const first = vals[0], latest = vals[vals.length - 1];
+      const delta = latest - first;
+      Object.assign(out, {
+        exTabs: ORDER.map(key => ({ label: EX[key].short, pick: () => this.setState({ pEx: key }), bg: key === k ? '#fff' : 'transparent', fg: key === k ? '#0A3C64' : '#5B6B7C', sh: key === k ? '0 1px 3px rgba(10,60,100,.15)' : 'none' })),
+        metricTabs: [['top', 'Best set'], ['total', 'Total'], ['vol', 'Volume']].filter(([m]) => !(kbw && m === 'vol')).map(([m, label]) => ({ label, pick: () => this.setState({ metric: m }), bg: metric === m ? '#1475C5' : 'transparent', fg: metric === m ? '#fff' : '#5B6B7C' })),
+        hasSessions: sessions.length > 0, noSessions: sessions.length === 0,
+        metricLabel: ({ top: 'Best set', total: 'Total reps', vol: 'Volume (reps × lb)' })[metric] + ' · ' + (sessions.length ? short(sessions[sessions.length - 1].date) : ''),
+        latestVal: sessions.length ? fn(latest) + unit : '',
+        deltaText: sessions.length > 1 ? (delta >= 0 ? '+' : '−') + fn(Math.abs(delta)) + unit + ' since ' + short(sessions[0].date) : 'First session',
+        deltaColor: delta >= 0 ? '#1B7F4B' : '#C62828',
+        gridLines: [0, max / 2, max].map(g => { const y = B - (g / max) * (B - T); return { y, top: (y / 170 * 100) + '%', label: fn(g) }; }),
+        linePts: xs.map((x, i) => x + ',' + ys[i]).join(' '),
+        areaPath: xs.length ? 'M' + xs[0] + ',' + B + ' ' + xs.map((x, i) => 'L' + x + ',' + ys[i]).join(' ') + ' L' + xs[xs.length - 1] + ',' + B + ' Z' : '',
+        dots: xs.map((x, i) => { const dt = pd(sessions[i].date); const N = Math.ceil(xs.length / 6), show = i === 0 || i === xs.length - 1 || (i % N === 0 && xs.length - 1 - i >= N / 2 + 0.5); return { cx: x, left: (x / 322 * 100) + '%', cy: ys[i], r: i === xs.length - 1 ? 5 : 3.5, label: show ? (dt.getMonth() + 1) + '/' + dt.getDate() : '' }; }),
+        sessionRows: sessions.slice().reverse().map(x => ({ date: short(x.date), summary: summary(x.e), val: fn(x[metric]) }))
+      });
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

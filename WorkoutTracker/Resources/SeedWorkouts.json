@@ -1,0 +1,902 @@
+{
+ "version": 1,
+ "days": [
+  {
+   "date": "2026-11-29",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-29-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "6",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "6",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-29-deltoid",
+     "exercise": "deltoid",
+     "sets": [
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-29-crunch",
+     "exercise": "crunch",
+     "sets": [
+      {
+       "reps": "22",
+       "lb": "40",
+       "note": ""
+      },
+      {
+       "reps": "22",
+       "lb": "45",
+       "note": "Dropped to 40 lb mid-set"
+      },
+      {
+       "reps": "20",
+       "lb": "45",
+       "note": "Dropped to 40 lb mid-set, with help"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-27-dips",
+     "exercise": "dips",
+     "sets": [
+      {
+       "reps": "10",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "8",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-27-triceps",
+     "exercise": "triceps",
+     "sets": [
+      {
+       "reps": "10",
+       "lb": "10",
+       "note": ""
+      },
+      {
+       "reps": "10",
+       "lb": "10",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-27-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "120",
+       "note": ""
+      },
+      {
+       "reps": "30",
+       "lb": "125",
+       "note": "With less help"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-25-dips",
+     "exercise": "dips",
+     "sets": [
+      {
+       "reps": "12",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "8",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-24-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "6.1",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5.3",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4.1",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "3.7",
+       "lb": "",
+       "note": "Extra set after 1 hour"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-24-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "22",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-24-shrugs",
+     "exercise": "shrugs",
+     "sets": [
+      {
+       "reps": "18",
+       "lb": "35",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "35",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-24-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "115",
+       "note": ""
+      },
+      {
+       "reps": "26",
+       "lb": "125",
+       "note": "With help"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-20-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "5.4",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5.3",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4.4",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "2.5",
+       "lb": "",
+       "note": "Extra set after 1 hour"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-20-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "19",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-20-triceps",
+     "exercise": "triceps",
+     "sets": [
+      {
+       "reps": "10",
+       "lb": "10",
+       "note": "No handle"
+      },
+      {
+       "reps": "12",
+       "lb": "10",
+       "note": "No handle"
+      },
+      {
+       "reps": "9",
+       "lb": "10",
+       "note": "No handle"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-20-shrugs",
+     "exercise": "shrugs",
+     "sets": [
+      {
+       "reps": "16",
+       "lb": "35",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "35",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-17-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "27",
+       "lb": "125",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "135",
+       "note": "With help"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-13-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "6",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "2",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-13-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "16",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": "Drop set"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-13-triceps",
+     "exercise": "triceps",
+     "sets": [
+      {
+       "reps": "12",
+       "lb": "10",
+       "note": "No handle"
+      },
+      {
+       "reps": "10",
+       "lb": "10",
+       "note": "No handle"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-13-shrugs",
+     "exercise": "shrugs",
+     "sets": [
+      {
+       "reps": "12",
+       "lb": "35",
+       "note": ""
+      },
+      {
+       "reps": "12",
+       "lb": "35",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-10-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "25",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "24",
+       "lb": "135",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "135",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-08-triceps",
+     "exercise": "triceps",
+     "sets": [
+      {
+       "reps": "10",
+       "lb": "10",
+       "note": "No handle"
+      },
+      {
+       "reps": "11",
+       "lb": "10",
+       "note": "No handle"
+      }
+     ]
+    },
+    {
+     "id": "2026-11-08-shrugs",
+     "exercise": "shrugs",
+     "sets": [
+      {
+       "reps": "20",
+       "lb": "25",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "35",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-06-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "5.8",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "2",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-06-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-06-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "20",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "24",
+       "lb": "135",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "135",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-03-triceps",
+     "exercise": "triceps",
+     "sets": [
+      {
+       "reps": "14",
+       "lb": "10",
+       "note": ""
+      },
+      {
+       "reps": "14",
+       "lb": "10",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-03-shrugs",
+     "exercise": "shrugs",
+     "sets": [
+      {
+       "reps": "15",
+       "lb": "35",
+       "note": ""
+      },
+      {
+       "reps": "15",
+       "lb": "35",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-11-01-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-30",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-30-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "6.3",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-10-30-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "20",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "24",
+       "lb": "135",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "145",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-27",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-27-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "15",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-25-pullups",
+     "exercise": "pullups",
+     "sets": [
+      {
+       "reps": "6.5",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "5",
+       "lb": "",
+       "note": ""
+      },
+      {
+       "reps": "4.5",
+       "lb": "",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-23",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-23-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "32",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "24",
+       "lb": "130",
+       "note": ""
+      },
+      {
+       "reps": "16",
+       "lb": "145",
+       "note": "Mix"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-17-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "28",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "25",
+       "lb": "120",
+       "note": "Mix"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-16",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-16-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "105",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "130",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "130",
+       "note": "Mix"
+      },
+      {
+       "reps": "10",
+       "lb": "150",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-09",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-09-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "30",
+       "lb": "130",
+       "note": "Mix"
+      },
+      {
+       "reps": "30",
+       "lb": "145",
+       "note": "Mix"
+      },
+      {
+       "reps": "8",
+       "lb": "160",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-10-06",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-10-06-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "24",
+       "lb": "130",
+       "note": ""
+      },
+      {
+       "reps": "12",
+       "lb": "145",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-09-29",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-09-29-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "130",
+       "note": ""
+      },
+      {
+       "reps": "20",
+       "lb": "145",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-09-22",
+   "note": "",
+   "entries": [
+    {
+     "id": "2026-09-22-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "100",
+       "note": ""
+      },
+      {
+       "reps": "28",
+       "lb": "130",
+       "note": ""
+      },
+      {
+       "reps": "22",
+       "lb": "145",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

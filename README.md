@@ -1,0 +1,71 @@
+# workouttracker
+
+A workout log for iPhone. Log each exercise's sets (reps and weight) on the **Today** tab, look back at any past day in **History**, and see how an exercise is trending in **Progress**.
+
+It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.html` (kept in `design/`), with the same screens, palette, type and data. It starts with the full log from the prototype, 9/22 to 11/29/2026. Everything stays on the phone: there's no account, no network access and no analytics.
+
+<table>
+  <tr>
+    <td align="center"><img src="notes/today-logged-iphonexsmax-ios18.png" width="200" alt="Today"></td>
+    <td align="center"><img src="notes/exercise-composer-iphonexsmax-ios18.png" width="200" alt="Logging sets"></td>
+    <td align="center"><img src="notes/history-iphonexsmax-ios18.png" width="200" alt="History"></td>
+    <td align="center"><img src="notes/progress-pullups-iphonexsmax-ios18.png" width="200" alt="Progress"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Today</b>: the day's exercises and totals</td>
+    <td align="center"><b>Log sets</b>: last session above, steppers below</td>
+    <td align="center"><b>History</b>: every workout day</td>
+    <td align="center"><b>Progress</b>: one exercise's trend</td>
+  </tr>
+</table>
+
+## Features
+
+- **Today**: add exercises from the list of eight. Each one shows when it was last done and what you did. One that's already in the workout gets a check, and picking it again opens it. The header adds up the exercises, sets and reps. **Edit** lets you remove exercises or move them up and down. There's a notes box for the day.
+- **Logging sets**: the last session of that exercise sits at the top for reference, and the sets you've logged are listed below it. The bar at the bottom holds the next set: **−** and **+** change the reps by 1 and the weight by 5 lb (hold to repeat), or tap the number to type it. It starts from your last set, or from the first set last time. **Log set** adds it. Tap a logged set to change it, add a note ("Extra set after 1 hour", "Drop set") or delete it.
+- **Reps accept decimals** (6.3) and are kept exactly as typed.
+- **Bodyweight exercises** (pull-ups and dips) treat the weight as optional added pounds ("6+10"). Weighted ones show reps × lb ("30×100").
+- **History**: every day you logged, newest first, with each exercise's sets. Tap a day to see or change it.
+- **Past days**: tap the date under a day's title ("Monday, 11/30/2026 ▾") to open a calendar and go to any other day, or tap **Log past workout** in History. Days with a workout have a dot, and future days can't be picked. A past day works just like Today: add exercises, log sets, write notes. From Today, **‹ Today** takes you back.
+- **Progress**: pick an exercise to see its latest value, the change since the first session, a chart and every session. The chart can show the **Best set** (the most reps in one set) or **Total** reps, and weighted exercises can also show **Volume** (reps × lb). Drag across the chart to read any session.
+- Everything you type is saved as you type it.
+
+## Differences from the prototype
+
+- **Today is the real date.** The prototype was pinned to Mon 11/30/2026.
+- **Sets are logged with the stepper bar**, the design's v2 choice. The prototype's other options (an inline table for entering sets, hiding the last-session banner, a different weight step, "Reset sample data") were review tools (Tweaks), so they weren't built.
+- **The calendar always has six rows**, so the sheet doesn't change height between months.
+- **Log set** is greyed out until there's at least one rep. The prototype ignored the tap.
+- **Native navigation**: swipe from the left edge to go back, and swipe sheets down to close them. Rows and cards highlight while pressed, in place of the prototype's hover colours. Tapping the tab you're on goes back to its first screen. Otherwise each tab stays where you left it.
+- "1 set", not "1 sets".
+- Light mode only, portrait only, like the design.
+
+## Target device
+
+Built for an **iPhone Xs Max on iOS 18.7.3** (414×896 pt). The project is iPhone-only, with iOS 18.0 as the minimum. Test on the **iPhone Xs Max (iOS 18.6)** simulator.
+
+## Running on the iPhone
+
+1. Open `WorkoutTracker.xcodeproj` in Xcode 26.3.
+2. Signing is set up for my Personal Team, with bundle ID `com.fcmendoza.WorkoutTracker`.
+3. Connect the iPhone, pick it as the run destination and press ⌘R. The first install needs the developer certificate trusted on the phone: Settings → General → VPN & Device Management.
+4. Press Stop in Xcode before unplugging the phone.
+
+With a free Apple account the app stops opening after 7 days, and you need to run it from Xcode again to reinstall it. Reinstalling keeps your log, but **deleting the app from the phone deletes the log**. At most three of your own apps can be installed at once.
+
+## Tests
+
+`WorkoutTrackerTests` has unit tests for number parsing and formatting, the set and day summaries, dates and calendar months, the seed log, every store change (and that empty days aren't kept), saving and loading, and the Progress arithmetic, checked against the numbers the prototype shows. `WorkoutTrackerUITests` logs a workout from scratch, edits a set, reorders and removes exercises, relaunches to check it was saved, goes to past days from the date picker and History and logs one, walks through History and Progress, and attaches a screenshot of each screen.
+
+Run them with ⌘U in Xcode, or from the terminal:
+
+```
+xcodebuild test -project WorkoutTracker.xcodeproj -scheme WorkoutTracker \
+  -destination 'platform=iOS Simulator,name=iPhone Xs Max (iOS 18.6)'
+```
+
+## Notes
+
+- `design/` is the Claude Design export (v3, which added the date picker): open `Workout Tracker.dc.html` in a browser to try the prototype.
+- `scripts/make-seed.sh` regenerates the starting log from the prototype. `scripts/make-icon.swift` draws the app icon.
+- Open Sans and Inter are bundled from Google Fonts (SIL Open Font License).

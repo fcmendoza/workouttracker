@@ -1,0 +1,128 @@
+import XCTest
+@testable import WorkoutTracker
+
+@MainActor
+final class WorkoutStoreTests: XCTestCase {
+    private let today = "2026-11-30"
+
+    private func seeded() -> WorkoutStore {
+        WorkoutStore(days: SeedData.days(), today: today)
+    }
+
+    func testSeedMatchesThePrototypeLog() {
+        let days = SeedData.days()
+        XCTAssertEqual(days.count, 22)
+        XCTAssertEqual(days.first?.date, "2026-11-29")
+        XCTAssertEqual(days.last?.date, "2026-09-22")
+        XCTAssertEqual(days.reduce(0) { $0 + $1.entries.count }, 40)
+        XCTAssertEqual(days.reduce(0) { $0 + $1.setCount }, 105)
+
+        let nov29 = days[0]
+        XCTAssertEqual(nov29.entries.map(\.exercise), [.pullups, .deltoid, .crunch], "entries in catalog order")
+        XCTAssertEqual(Summary.entry(nov29.entries[2]), "22×40 · 22×45 · 20×45")
+        XCTAssertEqual(nov29.entries[2].sets[1].note, "Dropped to 40 lb mid-set")
+
+        // "No handle" sits on every set of that session.
+        let nov08 = days.first { $0.date == "2026-11-08" }!
+        let triceps = nov08.entries.first { $0.exercise == .triceps }!
+        XCTAssertEqual(triceps.sets.map(\.note), ["No handle", "No handle"])
+        // Shrugs default to 35 lb, except where the log says otherwise.
+        let shrugs = nov08.entries.first { $0.exercise == .shrugs }!
+        XCTAssertEqual(Summary.entry(shrugs), "20×25 · 16×35")
+    }
+
+    func testEmptyDaysAreNotKept() {
+        let store = WorkoutStore(days: [], today: today)
+        let id = store.addEntry(.dips, on: today)
+        XCTAssertEqual(store.days.count, 1)
+        store.removeEntry(id, on: today)
+        XCTAssertTrue(store.days.isEmpty)
+
+        store.setNote("Slept badly", on: today)
+        XCTAssertEqual(store.days.map(\.date), [today], "a note alone keeps the day")
+        store.setNote("", on: today)
+        XCTAssertTrue(store.days.isEmpty)
+    }
+
+    func testAddingAnExerciseTwiceOpensTheFirst() {
+        let store = WorkoutStore(days: [], today: today)
+        let first = store.addEntry(.pullups, on: today)
+        let second = store.addEntry(.pullups, on: today)
+        XCTAssertEqual(first, second)
+        XCTAssertEqual(store.day(today).entries.count, 1)
+    }
+
+    func testLoggingAndDeletingSets() {
+        let store = WorkoutStore(days: [], today: today)
+        let id = store.addEntry(.hipabd, on: today)
+        let first = store.addSet(reps: "30", lb: "120", to: id, on: today)
+        let second = store.addSet(reps: "28", lb: "130", to: id, on: today)
+        XCTAssertNotEqual(first, second)
+        XCTAssertEqual(store.entry(id, on: today).map(Summary.entry), "30×120 · 28×130")
+
+        store.updateSet(first, in: id, on: today) { $0.note = "Mix" }
+        XCTAssertEqual(store.entry(id, on: today)?.sets.map(\.note), ["Mix", ""])
+
+        store.deleteSet(first, in: id, on: today)
+        XCTAssertEqual(store.entry(id, on: today)?.sets.map(\.id), [second])
+    }
+
+    func testMovingEntries() {
+        let store = WorkoutStore(days: [], today: today)
+        let a = store.addEntry(.pullups, on: today)
+        let b = store.addEntry(.dips, on: today)
+        store.moveEntry(b, by: -1, on: today)
+        XCTAssertEqual(store.day(today).entries.map(\.id), [b, a])
+        store.moveEntry(b, by: -1, on: today)
+        XCTAssertEqual(store.day(today).entries.map(\.id), [b, a], "already first")
+    }
+
+    func testLastSessionSkipsLaterDaysAndEmptyEntries() {
+        let store = seeded()
+        XCTAssertEqual(store.lastSession(of: .pullups, before: today)?.date, "2026-11-29")
+        XCTAssertEqual(store.lastSession(of: .pullups, before: "2026-11-29")?.date, "2026-11-24")
+        XCTAssertNil(store.lastSession(of: .crunch, before: "2026-11-29"))
+
+        store.addEntry(.dips, on: today)
+        XCTAssertEqual(store.lastSession(of: .dips, before: "2026-12-01")?.date, "2026-11-27", "today's dips have no sets yet")
+    }
+
+    func testSavesAndLoads() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let url = dir.appending(path: "workouts.json")
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = WorkoutStore(days: SeedData.days(), today: today, fileURL: url)
+        let id = store.addEntry(.dips, on: today)
+        store.addSet(reps: "12", lb: "", to: id, on: today)
+        store.setNote("Good energy", on: today)
+
+        let loaded = try XCTUnwrap(WorkoutStore.load(url))
+        XCTAssertEqual(loaded.count, 23)
+        XCTAssertEqual(loaded.first?.note, "Good energy")
+        XCTAssertEqual(loaded.first?.entries.first?.sets.first?.id, store.day(today).entries[0].sets[0].id)
+    }
+
+    func testAnUnreadableFileIsMovedAsideNotLost() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appending(path: "workouts.json")
+        try Data("not json".utf8).write(to: url)
+
+        XCTAssertNil(WorkoutStore.load(url))
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path())
+        XCTAssertEqual(files.count, 1)
+        XCTAssertTrue(files[0].hasPrefix("workouts-unreadable-"), files[0])
+    }
+
+    func testTodayMovesOnUnlessPinned() {
+        let store = WorkoutStore(days: [], today: "2026-11-30")
+        store.refreshToday(now: Date())
+        XCTAssertEqual(store.today, DayKey.key(for: Date()))
+
+        let pinned = WorkoutStore(days: [], today: "2026-11-30", fixedToday: true)
+        pinned.refreshToday(now: Date())
+        XCTAssertEqual(pinned.today, "2026-11-30")
+    }
+}
