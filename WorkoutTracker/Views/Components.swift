@@ -156,7 +156,7 @@ struct PrimaryButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .font(.sans(fontSize, .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .frame(maxWidth: .infinity)
                 .frame(height: height)
                 .background(configuration.isPressed ? Theme.navy : Theme.accent, in: Capsule())
@@ -169,9 +169,13 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct FittedSheet<Content: View>: View {
     @ViewBuilder let content: Content
     @State private var height: CGFloat = 300
+    @AppStorage(SettingsKey.theme) private var theme = AppTheme.blue
 
     var body: some View {
         content
+            // A sheet that's already up doesn't follow the root's colour scheme,
+            // so Settings would stay in the old theme after picking a new one.
+            .preferredColorScheme(Theme.colorScheme(for: theme))
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             .frame(maxHeight: .infinity, alignment: .top)

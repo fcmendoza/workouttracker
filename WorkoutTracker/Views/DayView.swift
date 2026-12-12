@@ -15,6 +15,8 @@ struct DayView: View {
     @State private var editing = false
     @State private var addingExercise = false
     @State private var pickingDate = false
+    @State private var showingSettings = false
+    @AppStorage(SettingsKey.dayStep) private var dayStep = DayStep.everyDay
     @FocusState private var noteFocused: Bool
 
     /// The edge the next day slides in from: trailing for ›, leading for ‹.
@@ -36,7 +38,7 @@ struct DayView: View {
                     .transition(stepTransition)
             }
         }
-        .background(Theme.background)
+        .background(Theme.screen)
         .hiddenNavigationTitle(isToday ? "Today" : DayKey.short(date))
         .toolbar {
             if isTodayRoot && !isToday {
@@ -55,14 +57,23 @@ struct DayView: View {
                     .accessibilityIdentifier("jump-today")
                 }
             }
-            if !day.entries.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if !day.entries.isEmpty {
                     Button(editing ? "Done" : "Edit") {
                         withAnimation(.snappy) { editing.toggle() }
                     }
                     .font(.sans(15, .semibold))
                     .accessibilityIdentifier("edit-button")
                 }
+                Button {
+                    editing = false
+                    noteFocused = false
+                    showingSettings = true
+                } label: {
+                    Image("IconSettings").resizable().frame(width: 22, height: 22)
+                }
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("settings-button")
             }
         }
         .keyboardDoneButton { noteFocused = false }
@@ -74,6 +85,9 @@ struct DayView: View {
         }
         .sheet(isPresented: $pickingDate) {
             DatePickerSheet(title: "Go to date", selected: date, startingAt: date, onPick: go)
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsSheet()
         }
         .onDisappear { editing = false }
     }
@@ -136,9 +150,10 @@ struct DayView: View {
         .padding(.bottom, 4)
     }
 
-    /// ‹ or ›. Faded and off when there's no day that way (after today).
+    /// ‹ or ›. Faded and off when there's no day that way (after today, or
+    /// before the first workout when they go to workout days only).
     private func dayButton(by offset: Int) -> some View {
-        let target = DayKey.neighbor(of: date, by: offset, today: store.today)
+        let target = store.neighbor(of: date, by: offset, step: dayStep)
         let earlier = offset < 0
         return Button {
             step(by: offset)
@@ -196,7 +211,7 @@ struct DayView: View {
 
     /// Slides the old day out and the new one in together, like a push.
     private func step(by offset: Int) {
-        guard let next = DayKey.neighbor(of: date, by: offset, today: store.today) else { return }
+        guard let next = store.neighbor(of: date, by: offset, step: dayStep) else { return }
         stepEdge = offset > 0 ? .trailing : .leading
         // A turn later, so the outgoing day has picked up the new direction
         // before it's removed (a removed view keeps its last transition).
@@ -297,7 +312,7 @@ private struct EntryRow: View {
                         .font(.system(size: 13, weight: .heavy))
                         .foregroundStyle(.white)
                         .frame(width: 28, height: 28)
-                        .background(Theme.danger, in: Circle())
+                        .background(Palette.blue.danger.color, in: Circle())
                 }
                 .accessibilityLabel("Remove \(entry.exercise.name)")
                 .accessibilityIdentifier("remove-\(entry.exercise.rawValue)")

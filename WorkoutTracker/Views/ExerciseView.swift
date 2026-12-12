@@ -13,6 +13,7 @@ struct ExerciseView: View {
     @State private var draft: SetDraft?
     @State private var editingSet: SetTarget?
     @FocusState private var focus: DraftField?
+    @AppStorage(SettingsKey.weightStep) private var weightStep = WeightStep.standard
 
     var body: some View {
         if let entry = store.entry(entryID, on: date) {
@@ -23,7 +24,7 @@ struct ExerciseView: View {
                 .font(.sans(14))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.background)
+                .background(Theme.screen)
                 .hiddenNavigationTitle("")
         }
     }
@@ -65,7 +66,7 @@ struct ExerciseView: View {
                 }
             }
         }
-        .background(Theme.background)
+        .background(Theme.screen)
         .hiddenNavigationTitle(exercise.name)
         .keyboardDoneButton { focus = nil }
         .sheet(item: $editingSet) { target in
@@ -170,7 +171,7 @@ struct ExerciseView: View {
                     .font(.numeric(13, .semibold))
                     .foregroundStyle(Theme.navy)
                     .frame(width: 28, height: 28)
-                    .background(Theme.tableHeader, in: Circle())
+                    .background(Theme.setBadge, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(reps)
@@ -259,7 +260,7 @@ struct ExerciseView: View {
                     text: draftBinding(current, \.lb), field: .lb, focus: $focus
                 ) { direction in
                     var next = draft ?? current
-                    next.stepWeight(direction, bodyweight: exercise.isBodyweight)
+                    next.stepWeight(direction, by: WeightStep.clamped(weightStep), bodyweight: exercise.isBodyweight)
                     draft = next
                 }
             }

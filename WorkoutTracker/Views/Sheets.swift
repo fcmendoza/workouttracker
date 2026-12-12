@@ -250,10 +250,10 @@ struct DatePickerSheet: View {
                 Text("\(day)")
                     .font(.numeric(15, .semibold))
                 Circle()
-                    .fill(logged ? (isSelected ? Color.white : Theme.accent) : .clear)
+                    .fill(logged ? (isSelected ? Theme.onAccent : Theme.accent) : .clear)
                     .frame(width: 5, height: 5)
             }
-            .foregroundStyle(isSelected ? Color.white : isFuture ? Theme.futureDay : Theme.ink)
+            .foregroundStyle(isSelected ? Theme.onAccent : isFuture ? Theme.futureDay : Theme.ink)
             .frame(maxWidth: .infinity)
             .frame(height: 44)
             .background(isSelected ? Theme.accent : .clear, in: Capsule())
@@ -296,9 +296,10 @@ private struct CalendarDayStyle: ButtonStyle {
     }
 }
 
-/// "Title ........ Cancel"
+/// "Title ........ Cancel" (or "Done").
 private struct SheetHeader: View {
     let title: String
+    var button = "Cancel"
     let cancel: () -> Void
 
     var body: some View {
@@ -308,10 +309,223 @@ private struct SheetHeader: View {
                 .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            Button("Cancel", action: cancel)
+            Button(button, action: cancel)
                 .font(.sans(15, .semibold))
                 .foregroundStyle(Theme.accent)
                 .accessibilityIdentifier("sheet-cancel")
         }
+    }
+}
+
+/// Design v7's Settings: the theme, where ‹ › go and the weight step. Each
+/// change applies at once and is remembered. (The prototype's "Show last
+/// session" switch was left out: the banner is always shown.)
+struct SettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingsKey.theme) private var theme = AppTheme.blue
+    @AppStorage(SettingsKey.dayStep) private var dayStep = DayStep.everyDay
+    @AppStorage(SettingsKey.weightStep) private var storedWeightStep = WeightStep.standard
+
+    private var weightStep: Int { WeightStep.clamped(storedWeightStep) }
+
+    var body: some View {
+        FittedSheet {
+            VStack(spacing: 14) {
+                SheetHeader(title: "Settings", button: "Done") { dismiss() }
+                section("Appearance") {
+                    HStack(spacing: 12) {
+                        ForEach(AppTheme.allCases) { item in
+                            themeCard(item)
+                        }
+                    }
+                }
+                section("Workout") {
+                    VStack(spacing: 0) {
+                        dayStepRow
+                        Theme.divider.frame(height: 1)
+                        weightStepRow
+                    }
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.border))
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 29)
+            .padding(.bottom, 12)
+        }
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldLabel(text: title).padding(.leading, 4)
+            content()
+        }
+    }
+
+    // MARK: Appearance
+
+    private func themeCard(_ item: AppTheme) -> some View {
+        let selected = item == theme
+        return Button {
+            theme = item
+        } label: {
+            VStack(spacing: 8) {
+                ThemePreview(palette: Palette.of(item))
+                HStack {
+                    Text(item.name)
+                        .font(.sans(14, .semibold))
+                        .foregroundStyle(Theme.ink)
+                    Spacer(minLength: 0)
+                    if selected {
+                        Image("IconCheck")
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                            .foregroundStyle(Theme.accent)
+                    } else {
+                        Circle()
+                            .strokeBorder(Theme.borderStrong, lineWidth: 1.5)
+                            .frame(width: 18, height: 18)
+                            .frame(width: 20, height: 20)
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.bottom, 2)
+            }
+            .padding(8)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(selected ? Theme.accent : Theme.border, lineWidth: 2))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.name) theme")
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("theme-\(item.rawValue.lowercased())")
+    }
+
+    // MARK: Workout
+
+    private var dayStepRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\u{2039} \u{203A} buttons go to")
+                .font(.sans(14, .semibold))
+                .foregroundStyle(Theme.ink)
+            HStack(spacing: 0) {
+                ForEach(DayStep.allCases) { option in
+                    let selected = option == dayStep
+                    Button {
+                        dayStep = option
+                    } label: {
+                        Text(option.label)
+                            .font(.sans(12, .semibold))
+                            .foregroundStyle(selected ? Theme.onAccent : Theme.muted)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 30)
+                            .background(selected ? Theme.accent : .clear, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("day-step-\(option.rawValue)")
+                }
+            }
+            .padding(2)
+            .overlay(Capsule().strokeBorder(Theme.border))
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
+    }
+
+    private var weightStepRow: some View {
+        HStack(spacing: 12) {
+            Text("Weight step")
+                .font(.sans(14, .semibold))
+                .foregroundStyle(Theme.ink)
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                stepButton("\u{2212}", label: "Smaller weight step", id: "weight-step-minus",
+                           disabled: weightStep == WeightStep.range.lowerBound) {
+                    storedWeightStep = WeightStep.smaller(than: weightStep)
+                }
+                Text("\(weightStep) lb")
+                    .font(.numeric(14, .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(minWidth: 56)
+                    .accessibilityLabel("Weight step, \(weightStep) pounds")
+                    .accessibilityIdentifier("weight-step")
+                stepButton("+", label: "Larger weight step", id: "weight-step-plus",
+                           disabled: weightStep == WeightStep.range.upperBound) {
+                    storedWeightStep = WeightStep.larger(than: weightStep)
+                }
+            }
+            .frame(height: 36)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Theme.border))
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+    }
+
+    private func stepButton(_ symbol: String, label: String, id: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(symbol)
+                .font(.numeric(18, .semibold))
+                .foregroundStyle(Theme.accent)
+                .opacity(disabled ? 0.35 : 1)
+                .frame(width: 36)
+                .frame(maxHeight: .infinity)
+                .background(Theme.background)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// A theme's card in Settings: a tiny screen drawn in that theme's own colours,
+/// whichever theme is on.
+private struct ThemePreview: View {
+    let palette: Palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            bar(0.52, height: 8, palette.ink)
+            miniCard(0.72, 0.46)
+            miniCard(0.60, 0.38)
+            Spacer(minLength: 0)
+            RoundedRectangle(cornerRadius: 7).fill(palette.accent.color).frame(height: 14)
+        }
+        .padding(.top, 10)
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+        .frame(height: 118)
+        .frame(maxWidth: .infinity)
+        .background(palette.screenStyle, in: RoundedRectangle(cornerRadius: 9))
+        .accessibilityHidden(true)
+    }
+
+    private func miniCard(_ title: CGFloat, _ detail: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            bar(title, height: 5, palette.ink)
+            bar(detail, height: 4, palette.muted)
+        }
+        .padding(6)
+        .background(palette.surface.color, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(palette.border.color))
+    }
+
+    /// A rounded bar `fraction` of the width across.
+    private func bar(_ fraction: CGFloat, height: CGFloat, _ color: Palette.RGBA) -> some View {
+        Color.clear
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    RoundedRectangle(cornerRadius: height / 2)
+                        .fill(color.color)
+                        .frame(width: proxy.size.width * fraction)
+                }
+            }
     }
 }

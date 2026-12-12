@@ -75,6 +75,22 @@
    "note": "",
    "entries": [
     {
+     "id": "2026-11-27-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "120",
+       "note": ""
+      },
+      {
+       "reps": "30",
+       "lb": "125",
+       "note": "With less help"
+      }
+     ]
+    },
+    {
      "id": "2026-11-27-dips",
      "exercise": "dips",
      "sets": [
@@ -103,22 +119,6 @@
        "reps": "10",
        "lb": "10",
        "note": ""
-      }
-     ]
-    },
-    {
-     "id": "2026-11-27-hipabd",
-     "exercise": "hipabd",
-     "sets": [
-      {
-       "reps": "30",
-       "lb": "120",
-       "note": ""
-      },
-      {
-       "reps": "30",
-       "lb": "125",
-       "note": "With less help"
       }
      ]
     }
@@ -177,6 +177,22 @@
      ]
     },
     {
+     "id": "2026-11-24-hipabd",
+     "exercise": "hipabd",
+     "sets": [
+      {
+       "reps": "30",
+       "lb": "115",
+       "note": ""
+      },
+      {
+       "reps": "26",
+       "lb": "125",
+       "note": "With help"
+      }
+     ]
+    },
+    {
      "id": "2026-11-24-lateral",
      "exercise": "lateral",
      "sets": [
@@ -205,22 +221,6 @@
        "reps": "18",
        "lb": "35",
        "note": ""
-      }
-     ]
-    },
-    {
-     "id": "2026-11-24-hipabd",
-     "exercise": "hipabd",
-     "sets": [
-      {
-       "reps": "30",
-       "lb": "115",
-       "note": ""
-      },
-      {
-       "reps": "26",
-       "lb": "125",
-       "note": "With help"
       }
      ]
     }
@@ -509,22 +509,6 @@
      ]
     },
     {
-     "id": "2026-11-06-lateral",
-     "exercise": "lateral",
-     "sets": [
-      {
-       "reps": "18",
-       "lb": "5",
-       "note": ""
-      },
-      {
-       "reps": "18",
-       "lb": "5",
-       "note": ""
-      }
-     ]
-    },
-    {
      "id": "2026-11-06-hipabd",
      "exercise": "hipabd",
      "sets": [
@@ -541,6 +525,22 @@
       {
        "reps": "16",
        "lb": "135",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "2026-11-06-lateral",
+     "exercise": "lateral",
+     "sets": [
+      {
+       "reps": "18",
+       "lb": "5",
+       "note": ""
+      },
+      {
+       "reps": "18",
+       "lb": "5",
        "note": ""
       }
      ]

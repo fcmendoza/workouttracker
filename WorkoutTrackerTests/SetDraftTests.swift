@@ -53,6 +53,20 @@ final class SetDraftTests: XCTestCase {
         XCTAssertEqual(draft.lb, "5")
     }
 
+    func testWeightStepsByTheSettingsStep() {
+        var draft = SetDraft(reps: "15", lb: "100")
+        draft.stepWeight(1, by: 10, bodyweight: false)
+        XCTAssertEqual(draft.lb, "110")
+        draft.stepWeight(-1, by: 1, bodyweight: false)
+        XCTAssertEqual(draft.lb, "109")
+
+        draft = SetDraft(reps: "6", lb: "")
+        draft.stepWeight(1, by: 25, bodyweight: true)
+        XCTAssertEqual(draft.lb, "25")
+        draft.stepWeight(-1, by: 25, bodyweight: true)
+        XCTAssertEqual(draft.lb, "")
+    }
+
     func testSetCardWeight() {
         XCTAssertEqual(Summary.weight(WorkoutSet(reps: "6", lb: ""), of: .pullups), "BW")
         XCTAssertEqual(Summary.weight(WorkoutSet(reps: "6", lb: "10"), of: .pullups), "BW + 10 lb")

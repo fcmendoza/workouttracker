@@ -387,6 +387,76 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["latest-value"].waitForExistence(timeout: 3))
     }
 
+    func testSettings() {
+        let app = launch()
+        app.buttons["settings-button"].tap()
+        let blue = app.buttons["theme-blue"], drip = app.buttons["theme-drip"]
+        XCTAssertTrue(blue.waitForExistence(timeout: 3))
+        XCTAssertTrue(blue.isSelected)
+        XCTAssertFalse(drip.isSelected)
+        XCTAssertTrue(app.buttons["day-step-everyDay"].isSelected)
+        XCTAssertFalse(app.switches.firstMatch.exists, "no Show last session switch")
+        let step = app.staticTexts["weight-step"]
+        XCTAssertEqual(step.label, "Weight step, 5 pounds")
+        sleep(1)
+        screenshot("settings")
+
+        // Each change applies at once.
+        app.buttons["day-step-workoutDays"].tap()
+        XCTAssertTrue(app.buttons["day-step-workoutDays"].isSelected)
+        app.buttons["weight-step-plus"].tap()
+        waitForLabel(of: step, containing: "10 pounds")
+        drip.tap()
+        XCTAssertTrue(drip.isSelected)
+        XCTAssertFalse(blue.isSelected)
+        sleep(1)
+        screenshot("settings-drip")
+        app.buttons["sheet-cancel"].tap()
+
+        // Workout days only: ‹ skips Sat 11/28, which has no workout.
+        let previous = app.buttons["previous-day"], next = app.buttons["next-day"]
+        XCTAssertTrue(previous.waitForExistence(timeout: 3))
+        sleep(1)
+        screenshot("today-drip")
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        XCTAssertEqual(previous.label, "Previous day, Fri 11/27")
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["Friday"].waitForExistence(timeout: 3))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        sleep(1)
+        screenshot("day-drip")
+
+        // The last-session banner is always shown, and the weight buttons step by 10.
+        app.buttons["entry-pullups"].tap()
+        let lb = app.textFields["draft-lb"]
+        XCTAssertTrue(lb.waitForExistence(timeout: 3))
+        let banner = app.descendants(matching: .any)["last-session"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 3))
+        XCTAssertTrue(banner.label.hasPrefix("Last · Tue 11/24"), banner.label)
+        let before = Double(lb.value as? String ?? "") ?? 0
+        app.buttons["draft-lb-plus"].tap()
+        XCTAssertEqual(Double(lb.value as? String ?? ""), before + 10)
+        screenshot("exercise-drip")
+
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.buttons["log-past-workout"].waitForExistence(timeout: 3))
+        screenshot("history-drip")
+        app.tabBars.buttons["Progress"].tap()
+        XCTAssertTrue(app.staticTexts["latest-value"].waitForExistence(timeout: 3))
+        screenshot("progress-drip")
+
+        // Remembered after a relaunch.
+        app.terminate()
+        let again = launch(reset: false)
+        again.buttons["settings-button"].tap()
+        XCTAssertTrue(again.buttons["theme-drip"].waitForExistence(timeout: 3))
+        XCTAssertTrue(again.buttons["theme-drip"].isSelected)
+        XCTAssertTrue(again.buttons["day-step-workoutDays"].isSelected)
+        XCTAssertEqual(again.staticTexts["weight-step"].label, "Weight step, 10 pounds")
+    }
+
     func testProgress() {
         let app = launch()
         app.tabBars.buttons["Progress"].tap()
@@ -397,15 +467,16 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["metric-volume"].exists, "no volume for bodyweight")
         screenshot("progress-pullups")
 
-        app.buttons["chip-deltoid"].swipeLeft()
+        // v7 moved Hip abduction up to third, after Squats.
         app.buttons["chip-hipabd"].tap()
         app.buttons["metric-volume"].tap()
         XCTAssertEqual(latest.label, "7350 lb")
         screenshot("progress-hip-abduction-volume")
 
         // Back to a bodyweight exercise: Volume falls back to Best set.
-        app.buttons["chip-hipabd"].swipeRight()
-        app.buttons["chip-dips"].tap()
+        let dips = app.buttons["chip-dips"]
+        if !dips.isHittable { app.buttons["chip-hipabd"].swipeLeft() }
+        dips.tap()
         XCTAssertEqual(latest.label, "10 reps")
         XCTAssertTrue(app.buttons["metric-best"].isSelected)
     }

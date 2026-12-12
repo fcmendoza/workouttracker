@@ -6,9 +6,6 @@ struct SetDraft: Equatable {
     var reps: String
     var lb: String
 
-    /// The weight buttons' step, the prototype's `weightStep` default.
-    static let weightStep = 5.0
-
     /// What the composer starts with: the last set logged this session, else the
     /// first set of the last session, else the exercise's default reps and weight.
     static func start(for entry: Entry, lastSession: Entry?) -> SetDraft {
@@ -24,10 +21,10 @@ struct SetDraft: Equatable {
         reps = Self.step(reps, by: direction)
     }
 
-    /// `weightStep` up or down, never below 0. For bodyweight exercises 0 added
-    /// pounds is shown as empty, which reads "BW".
-    mutating func stepWeight(_ direction: Double, bodyweight: Bool) {
-        let value = Self.step(lb, by: direction * Self.weightStep)
+    /// `step` lb (the Settings weight step) up or down, never below 0. For
+    /// bodyweight exercises 0 added pounds is shown as empty, which reads "BW".
+    mutating func stepWeight(_ direction: Double, by step: Int = WeightStep.standard, bodyweight: Bool) {
+        let value = Self.step(lb, by: direction * Double(step))
         lb = bodyweight && value == "0" ? "" : value
     }
 

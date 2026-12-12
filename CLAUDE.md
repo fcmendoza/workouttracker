@@ -1,19 +1,20 @@
 # CLAUDE.md
 
-SwiftUI workout log, built from the Claude Design prototype in `design/Workout Tracker.dc.html` (the v6 export, with `support.js` and `icons/`; v2 made the stepper composer the default set entry, v3 added the date picker for past days, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and removed swiping between days). The shared rules for the device, Mac, simulators, signing, build commands and screenshots are in `../CLAUDE.md`. The features, and how the app differs from the prototype, are in README.md.
+SwiftUI workout log, built from the Claude Design prototype in `design/Workout Tracker.dc.html` (the v7 export, with `support.js` and `icons/`; v2 made the stepper composer the default set entry, v3 added the date picker for past days, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and removed swiping between days, v7 the Settings sheet, the Drip theme, Hip Abduction moved to third and "Lateral Raise"). The shared rules for the device, Mac, simulators, signing, build commands and screenshots are in `../CLAUDE.md`. The features, and how the app differs from the prototype, are in README.md.
 
 ## This app
 
 - Swift language mode 5 (`SWIFT_VERSION = 5.0`), with no default actor isolation. `WorkoutStore` is marked `@MainActor` and `@Observable`, and is passed down with `.environment(store)`.
 - Bundle ID `com.fcmendoza.WorkoutTracker`, display name "Workouts". Once it's on the phone, don't change it.
-- The project uses **synced folders** (objectVersion 77), cloned from zencloud's project, so files added under `WorkoutTracker/`, `WorkoutTrackerTests/` or `WorkoutTrackerUITests/` are picked up with no pbxproj edits. `WorkoutTracker/Info.plist` is excluded from resources by a `PBXFileSystemSynchronizedBuildFileExceptionSet`. It's merged with the generated plist and holds only `UIAppFonts` and the `UILaunchScreen` colour. Light mode is forced (`INFOPLIST_KEY_UIUserInterfaceStyle = Light`), because the palette is light-only.
+- The project uses **synced folders** (objectVersion 77), cloned from zencloud's project, so files added under `WorkoutTracker/`, `WorkoutTrackerTests/` or `WorkoutTrackerUITests/` are picked up with no pbxproj edits. `WorkoutTracker/Info.plist` is excluded from resources by a `PBXFileSystemSynchronizedBuildFileExceptionSet`. It's merged with the generated plist and holds only `UIAppFonts` and the `UILaunchScreen` colour. `INFOPLIST_KEY_UIUserInterfaceStyle = Light` is still set, for the launch screen; the app root overrides it with the theme's colour scheme (see "Themes" below).
 - Fonts: static Open Sans (Regular, Italic, SemiBold, Bold) and Inter (Regular, Medium, SemiBold, Bold) TTFs from Google Fonts, in `Fonts/`. They're referenced by PostScript name (`OpenSans-SemiBold`, `Inter-Bold`) through `Font.sans` and `Font.numeric` in `Theme.swift`. They scale with Dynamic Type, capped at `.xxxLarge` in the app root.
 - Icons: the design's SVGs, as template images in the asset catalog (`IconAdd`, `IconBack`, `IconCharts`, `IconCheck`, `IconHistory`, `IconList`).
 - The app icon is drawn by `scripts/make-icon.swift`: `swift scripts/make-icon.swift WorkoutTracker/Assets.xcassets/AppIcon.appiconset/AppIcon.png`. It's 1024 px, opaque, single-size.
 
 | File | Role |
 |---|---|
-| `Model/Exercise.swift` | The fixed catalog of nine exercises: name, short name, tag, bodyweight, default reps and weight. `allCases` is the display order (the prototype's `ORDER`; Squats is second) |
+| `Model/Exercise.swift` | The fixed catalog of nine exercises: name, short name, tag, bodyweight, default reps and weight. `allCases` is the display order (v7's `ORDER`: pull-ups, squats, hip abduction, dips, …) |
+| `Model/Settings.swift` | The Settings keys (`SettingsKey`), `AppTheme`, `DayStep` and the `WeightStep` arithmetic |
 | `Model/Workout.swift` | `WorkoutSet`, `Entry`, `WorkoutDay`, `WorkoutLog` (the file format) |
 | `Model/Format.swift` | `Num.parse` / `Num.format` (the prototype's `num` / `fn`), `Summary` (set, entry, day text), `DayKey` (date keys, their m/d text, and `neighbor` for ‹ ›), `CalendarMonth` (the date picker's grid) |
 | `Model/WorkoutStore.swift` | All data and every change to it, JSON persistence, and `SeedData` |
@@ -23,9 +24,9 @@ SwiftUI workout log, built from the Claude Design prototype in `design/Workout T
 | `Views/RootView.swift` | `TabView` with a `NavigationStack` per tab, `Route`, and `PushedDayView` (holds the day a pushed screen has moved to) |
 | `Views/DayView.swift` | Today and past days: header (its date opens the date picker, ‹ › step the day), entry cards, edit mode, add button, day notes |
 | `Views/ExerciseView.swift` | Last-session banner (and last note), set cards, exercise notes, and the stepper composer pinned at the bottom |
-| `Views/Sheets.swift` | `AddExerciseSheet`, `SetSheet`, `DatePickerSheet` |
+| `Views/Sheets.swift` | `AddExerciseSheet`, `SetSheet`, `DatePickerSheet`, `SettingsSheet` (and its `ThemePreview` cards) |
 | `Views/HistoryView.swift`, `Views/ProgressScreen.swift` | The other two tabs. `ProgressScreen` holds the Swift Charts `TrendChart` |
-| `Views/Theme.swift`, `Views/Components.swift` | Palette, fonts, UIKit bar appearance, shared pieces (`TagPill`, `card()`, `fieldBox`, `FittedSheet`, …) |
+| `Views/Theme.swift`, `Views/Components.swift` | `Palette` (Blue and Drip), the dynamic `Theme` colours, fonts, UIKit bar appearance, shared pieces (`TagPill`, `card()`, `fieldBox`, `FittedSheet`, …) |
 
 ## Invariants worth preserving
 
@@ -53,6 +54,16 @@ SwiftUI workout log, built from the Claude Design prototype in `design/Workout T
 
 **‹ › and the date picker change the day in place**, as the prototype does. `DayView` has a `home` date (Today's, or the pushed route's) and a `shown` binding that's nil until it moves off it; the screen shows `shown ?? home`. The Today tab's `shown` lives in `RootView` (`todayShown`), so tapping the Today tab resets it; a pushed day's lives in `PushedDayView`. Back buttons don't change: a day from History or Progress still goes back there. The Today tab's root has no back button, so it shows its own **‹ Today** toolbar button (`jump-today`) when it's off today, nudged 8 pt left to line up with the system back arrow. History's **Log past workout** and Progress's session rows push `.day`. The calendar always lays out 42 cells, so the sheet's fitted height doesn't jump between months.
 
+**Settings live in `UserDefaults`**, not in `workouts.json`, read with `@AppStorage(SettingsKey.…)` where they're used: the theme in `WorkoutTrackerApp` and `FittedSheet`, `dayStep` in `DayView`, `weightStep` in `ExerciseView`, all three in `SettingsSheet`. The prototype's "Show last session" switch was left out on purpose (the user always wants the banner); don't add it back. `WORKOUTTRACKER_RESET=1` clears them too. The gear (`settings-button`, the `IconSettings` asset, the design's inline SVG) is a trailing toolbar item on every day screen, after Edit.
+
+**Themes are colour schemes.** Each `Theme` colour is a dynamic `UIColor`: Blue's value in the light appearance, Drip's in the dark. The app root sets `.preferredColorScheme` from the saved theme, so changing it repaints everything at once, including the UIKit nav and tab bars (their appearance proxies use dynamic colours too), the keyboard and the status bar. Two things to know:
+- A sheet that's already open doesn't follow the root's colour scheme, so `FittedSheet` sets it again from the same setting. Without that, Settings stayed in the old theme after picking a new one.
+- The screen background is `Theme.screen`, a `ShapeStyle` that resolves to Blue's flat `--bg` or Drip's `--scr` gradient. The nav bar is opaque, in the gradient's top colour. Drip's tab bar is made opaque (#271162, the prototype's 94% bar over the gradient's foot), because see-through it showed the lists behind it.
+To add a third theme, `Palette` and `AppTheme` are ready, but the light/dark trick only has two slots, so `Theme` would have to resolve colours another way.
+The set-row remove button keeps Blue's red and white in both themes, as the prototype's literal `#C62828` does. Card shadows are the same faint navy in both.
+
+**‹ › can step through workout days only** (`DayStep.workoutDays`, the prototype's "Logged days only"): `WorkoutStore.neighbor(of:by:step:)` goes to the nearest day with entries, with today always a stop. A day with only a note isn't a workout day.
+
 **There's no day swipe.** v4 and v5 had one; v6 removed it, so there's no drag gesture on the day screen (a sideways drag on a card is just a tap if it ends on it, as with any button). Don't add one back without the design.
 
 **The ‹ › buttons** (`previous-day`, `next-day`) call `step(by:)`, which changes the day inside `withAnimation(.smooth(duration: 0.32))`. The title block and the list are each keyed with `.id(date)` in a `ZStack` and carry `.push(from:)` (`.opacity` with Reduce Motion), so the old day slides out while the new one slides in, in one motion like a navigation push. An earlier version slid out, swapped, then slid in, and the stop in the middle felt choppy. `stepEdge` is set a turn before the change, because a removed view animates with the transition from its last render; set both together and the first step after a change of direction goes the wrong way. The title's `ZStack` is `.clipped()` so the sliding text doesn't pass under the buttons. The nav bar and the buttons stay still. They work in edit mode and leave it. With no day that way (› on today) they're disabled at 0.35 opacity, labelled "No later day"; otherwise "Previous day, Sun 11/29". Each tap reads the day already on screen, so quick taps step one day each. The day-total pill is the first item in the list, as in v5, not part of the header.
@@ -65,10 +76,10 @@ SwiftUI workout log, built from the Claude Design prototype in `design/Workout T
 
 ## Tests
 
-- `WorkoutTrackerTests` (unit tests, hosted in the app): `FormatTests`, `CalendarMonthTests`, `DayNeighborTests`, `SetDraftTests`, `WorkoutStoreTests`, `ProgressMathTests`. Expected Progress numbers were taken from the prototype's own code, run in JavaScriptCore against the seed (`osascript -l JavaScript`).
+- `WorkoutTrackerTests` (unit tests, hosted in the app): `FormatTests`, `CalendarMonthTests`, `DayNeighborTests`, `SetDraftTests`, `SettingsTests`, `WorkoutStoreTests`, `ProgressMathTests`. Expected Progress numbers were taken from the prototype's own code, run in JavaScriptCore against the seed (`osascript -l JavaScript`).
 - `WorkoutTrackerUITests` sets two launch environment variables, read in `WorkoutStore.live()`:
   - `WORKOUTTRACKER_TODAY=2026-11-30` pins Today (and stops it moving).
-  - `WORKOUTTRACKER_RESET=1` deletes the saved log first, so the run starts from the seed.
-- Screenshots: `testLoggingToday` attaches `today-empty`, `add-exercise-sheet`, `exercise-empty`, `exercise-composer-keyboard`, `exercise-composer`, `set-sheet`, `set-sheet-keyboard`, `today-logged` and `today-edit`. `testHistory` attaches `history`, `history-day` and `exercise-past`. `testExerciseNotes` attaches `exercise-notes-typing`, `exercise-notes`, `day-entry-note` and `exercise-last-note`. `testPastDays` attaches `date-picker`, `past-day-in-today-tab` and `history-past-day`. `testSquats` attaches `add-exercise-sheet-squats`, `exercise-squats` and `progress-squats`. `testSwipingDoesNotChangeDay` attaches nothing. `testDayButtons` attaches `day-buttons`. `testProgressOpensADay` attaches `progress-sessions` and `progress-day`. `testProgress` attaches `progress-pullups` and `progress-hip-abduction-volume`. All are suffixed `-iphonexsmax-ios18`.
+  - `WORKOUTTRACKER_RESET=1` deletes the saved log and the settings first, so the run starts from the seed in Blue.
+- Screenshots: `testLoggingToday` attaches `today-empty`, `add-exercise-sheet`, `exercise-empty`, `exercise-composer-keyboard`, `exercise-composer`, `set-sheet`, `set-sheet-keyboard`, `today-logged` and `today-edit`. `testHistory` attaches `history`, `history-day` and `exercise-past`. `testExerciseNotes` attaches `exercise-notes-typing`, `exercise-notes`, `day-entry-note` and `exercise-last-note`. `testPastDays` attaches `date-picker`, `past-day-in-today-tab` and `history-past-day`. `testSquats` attaches `add-exercise-sheet-squats`, `exercise-squats` and `progress-squats`. `testSettings` attaches `settings`, `settings-drip`, `today-drip`, `day-drip`, `exercise-drip`, `history-drip` and `progress-drip`. `testSwipingDoesNotChangeDay` attaches nothing. `testDayButtons` attaches `day-buttons`. `testProgressOpensADay` attaches `progress-sessions` and `progress-day`. `testProgress` attaches `progress-pullups` and `progress-hip-abduction-volume`. All are suffixed `-iphonexsmax-ios18`.
 - The composer's fields are centred, so the test's `type(_:into:)` taps near a field's right edge to put the caret after the text before deleting it.
 - The Progress chips scroll sideways, so the UI test swipes the row before tapping a chip that's off screen.

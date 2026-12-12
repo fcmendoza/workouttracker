@@ -41,7 +41,7 @@ struct ProgressScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.background)
+        .background(Theme.screen)
         .hiddenNavigationTitle("Progress")
     }
 
@@ -63,7 +63,7 @@ struct ProgressScreen: View {
                             .background(
                                 Capsule()
                                     .fill(selected ? Theme.surface : .clear)
-                                    .shadow(color: selected ? Theme.navy.opacity(0.15) : .clear, radius: 1.5, y: 1)
+                                    .shadow(color: selected ? Theme.chipShadow : .clear, radius: 1.5, y: 1)
                             )
                             .overlay(Capsule().strokeBorder(Theme.border))
                             .contentShape(Capsule())
@@ -122,7 +122,7 @@ struct ProgressScreen: View {
                 } label: {
                     Text(item.tabLabel)
                         .font(.sans(11, .semibold))
-                        .foregroundStyle(selected ? .white : Theme.muted)
+                        .foregroundStyle(selected ? Theme.onAccent : Theme.muted)
                         .padding(.horizontal, 8)
                         .frame(height: 26)
                         .background(selected ? Theme.accent : .clear, in: Capsule())
@@ -190,7 +190,7 @@ private struct TrendChart: View {
         Chart {
             ForEach(Array(sessions.enumerated()), id: \.element.id) { i, session in
                 AreaMark(x: .value("Session", Double(i)), y: .value(metric.title, values[i]))
-                    .foregroundStyle(Theme.accent.opacity(0.08))
+                    .foregroundStyle(Theme.chartArea)
                 LineMark(x: .value("Session", Double(i)), y: .value(metric.title, values[i]))
                     .foregroundStyle(Theme.accent)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))

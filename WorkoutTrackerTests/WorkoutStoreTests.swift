@@ -138,6 +138,30 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(files[0].hasPrefix("workouts-unreadable-"), files[0])
     }
 
+    func testDayButtonsEveryDayOrWorkoutDaysOnly() {
+        let store = seeded()
+        XCTAssertEqual(store.neighbor(of: "2026-11-29", by: -1, step: .everyDay), "2026-11-28")
+        XCTAssertEqual(store.neighbor(of: "2026-11-29", by: 1, step: .everyDay), "2026-11-30")
+        XCTAssertNil(store.neighbor(of: today, by: 1, step: .everyDay))
+
+        // Workout days skip 11/28; today is always a stop, even with no workout.
+        XCTAssertEqual(store.neighbor(of: "2026-11-29", by: -1, step: .workoutDays), "2026-11-27")
+        XCTAssertEqual(store.neighbor(of: "2026-11-27", by: 1, step: .workoutDays), "2026-11-29")
+        XCTAssertEqual(store.neighbor(of: "2026-11-29", by: 1, step: .workoutDays), today)
+        XCTAssertEqual(store.neighbor(of: today, by: -1, step: .workoutDays), "2026-11-29")
+        XCTAssertNil(store.neighbor(of: today, by: 1, step: .workoutDays))
+        // From a day with no workout, the nearest one either side.
+        XCTAssertEqual(store.neighbor(of: "2026-11-28", by: -1, step: .workoutDays), "2026-11-27")
+        XCTAssertEqual(store.neighbor(of: "2026-11-28", by: 1, step: .workoutDays), "2026-11-29")
+        // Nothing before the first workout.
+        XCTAssertNil(store.neighbor(of: "2026-09-22", by: -1, step: .workoutDays))
+        XCTAssertEqual(store.neighbor(of: "2026-09-22", by: -1, step: .everyDay), "2026-09-21")
+
+        // A day with only a note isn't a workout day.
+        store.setNote("Rest day", on: "2026-11-28")
+        XCTAssertEqual(store.neighbor(of: "2026-11-29", by: -1, step: .workoutDays), "2026-11-27")
+    }
+
     func testTodayMovesOnUnlessPinned() {
         let store = WorkoutStore(days: [], today: "2026-11-30")
         store.refreshToday(now: Date())

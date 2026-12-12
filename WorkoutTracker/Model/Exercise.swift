@@ -3,7 +3,7 @@ import Foundation
 /// The fixed exercise catalog. `allCases` is the order the add sheet and the
 /// Progress chips list them in.
 enum Exercise: String, Codable, CaseIterable, Identifiable {
-    case pullups, squats, dips, lateral, deltoid, triceps, shrugs, hipabd, crunch
+    case pullups, squats, hipabd, dips, lateral, deltoid, triceps, shrugs, crunch
 
     var id: String { rawValue }
 
@@ -12,7 +12,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .pullups: "Pull-ups"
         case .squats: "Barbell Squats"
         case .dips: "Dips"
-        case .lateral: "Lateral Dumbbell Raise"
+        case .lateral: "Lateral Raise"
         case .deltoid: "Deltoid Raise"
         case .triceps: "Triceps"
         case .shrugs: "Shrugs"

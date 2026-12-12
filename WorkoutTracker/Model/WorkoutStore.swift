@@ -25,11 +25,12 @@ final class WorkoutStore {
     /// The app's store: the saved log, or the seed on first launch.
     ///
     /// UI tests set `WORKOUTTRACKER_TODAY` to pin the date, and
-    /// `WORKOUTTRACKER_RESET=1` to start again from the seed.
+    /// `WORKOUTTRACKER_RESET=1` to start again from the seed (and default settings).
     static func live(environment: [String: String] = ProcessInfo.processInfo.environment) -> WorkoutStore {
         let url = URL.applicationSupportDirectory.appending(path: "workouts.json")
         if environment["WORKOUTTRACKER_RESET"] == "1" {
             try? FileManager.default.removeItem(at: url)
+            for key in SettingsKey.all { UserDefaults.standard.removeObject(forKey: key) }
         }
         let pinned = environment["WORKOUTTRACKER_TODAY"]
         return WorkoutStore(
@@ -59,6 +60,19 @@ final class WorkoutStore {
 
     /// Days with at least one exercise, newest first.
     var loggedDays: [WorkoutDay] { days.filter { !$0.entries.isEmpty } }
+
+    /// The day ‹ (`offset` -1) or › (+1) goes to from `date`, or nil if there's
+    /// none: never past today. With `.workoutDays` it's the nearest day with a
+    /// workout, or today (the prototype's "Logged days only").
+    func neighbor(of date: String, by offset: Int, step: DayStep) -> String? {
+        switch step {
+        case .everyDay:
+            return DayKey.neighbor(of: date, by: offset, today: today)
+        case .workoutDays:
+            let stops = Set(loggedDays.map(\.date)).union([today]).sorted()
+            return offset > 0 ? stops.first { $0 > date } : stops.last { $0 < date }
+        }
+    }
 
     /// The most recent day before `date` on which `exercise` has sets.
     func lastSession(of exercise: Exercise, before date: String) -> (date: String, entry: Entry)? {

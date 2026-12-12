@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html>
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
@@ -12,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>body{margin:0;background:#E8EDF3;font-family:'Open Sans',system-ui,sans-serif;color:#14263A;-webkit-font-smoothing:antialiased}a{color:#1475C5}a:hover{color:#0A3C64}input{font-family:inherit}input:focus{outline:none}*{box-sizing:border-box}</style>
 </helmet>
-<div style="--ac:{{ th.ac }};--ach:{{ th.ach }};--acd:{{ th.acd }};--on-ac:{{ th.onac }};--tint:{{ th.tint }};--hov:{{ th.hov }};--bd2:{{ th.bd2 }};--bd:{{ th.bd }};--div:{{ th.div }};--bg:{{ th.bg }};--surf:{{ th.surf }};--tx:{{ th.tx }};--mu:{{ th.mu }};--fa:{{ th.fa }};--dis:{{ th.dis }};--page:{{ th.page }};--pos:{{ th.pos }};--dng:{{ th.dng }};--dngbd:{{ th.dngbd }};--a1:{{ th.a1 }};--a2:{{ th.a2 }};--bar:{{ th.bar }};background:var(--page);color:var(--tx);min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start;padding:40px 24px">
+<div style="--ac:{{ th.ac }};--ach:{{ th.ach }};--acd:{{ th.acd }};--on-ac:{{ th.onac }};--tint:{{ th.tint }};--hov:{{ th.hov }};--bd2:{{ th.bd2 }};--bd:{{ th.bd }};--div:{{ th.div }};--bg:{{ th.bg }};--surf:{{ th.surf }};--tx:{{ th.tx }};--mu:{{ th.mu }};--fa:{{ th.fa }};--dis:{{ th.dis }};--page:{{ th.page }};--pos:{{ th.pos }};--dng:{{ th.dng }};--dngbd:{{ th.dngbd }};--a1:{{ th.a1 }};--a2:{{ th.a2 }};--bar:{{ th.bar }};--scr:{{ th.scr }};background:var(--page);color:var(--tx);min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start;padding:40px 24px">
   <div style="width:390px;height:844px;border-radius:54px;background:#0F1B2A;padding:10px;box-shadow:0 30px 60px rgba(10,60,100,.18);flex:none">
-    <div style="position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column">
+    <div style="position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--scr);display:flex;flex-direction:column">
       <div style="height:50px;flex:none;background:{{ sbBg }};color:{{ sbFg }};display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 36px;font:600 15px Inter,sans-serif">
         <span>9:41</span>
         <div style="width:110px;height:30px;border-radius:20px;background:#0F1B2A;position:absolute;left:50%;top:10px;transform:translateX(-50%)"></div>
@@ -30,7 +29,10 @@
               <sc-if value="{{ dayFromHistory }}"><button onClick="{{ back }}" style="border:0;background:none;padding:0;display:flex;align-items:center;gap:4px;color:var(--ac);font:600 15px 'Open Sans';cursor:pointer"><span style="flex:none;display:inline-block;width:20px;height:20px;background:var(--ac);-webkit-mask:url(icons/back.svg) center/contain no-repeat;mask:url(icons/back.svg) center/contain no-repeat"></span>{{ dayBackLabel }}</button></sc-if>
               <sc-if value="{{ showJumpToday }}"><button onClick="{{ goToday }}" style="border:0;background:none;padding:0;display:flex;align-items:center;gap:4px;color:var(--ac);font:600 15px 'Open Sans';cursor:pointer"><span style="flex:none;display:inline-block;width:20px;height:20px;background:var(--ac);-webkit-mask:url(icons/back.svg) center/contain no-repeat;mask:url(icons/back.svg) center/contain no-repeat"></span>Today</button></sc-if>
               <sc-if value="{{ showNoBack }}"><span></span></sc-if>
-              <sc-if value="{{ hasEntries }}"><button onClick="{{ toggleEdit }}" style="border:0;background:none;padding:0;color:var(--ac);font:600 15px 'Open Sans';cursor:pointer">{{ editLabel }}</button></sc-if>
+              <div style="display:flex;align-items:center;gap:14px">
+                <sc-if value="{{ hasEntries }}"><button onClick="{{ toggleEdit }}" style="border:0;background:none;padding:0;color:var(--ac);font:600 15px 'Open Sans';cursor:pointer">{{ editLabel }}</button></sc-if>
+                <button onClick="{{ openSettings }}" aria-label="Settings" style="width:32px;height:32px;border:0;border-radius:16px;background:none;padding:0;color:var(--ac);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tint)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+              </div>
             </div>
             <div style="display:flex;align-items:flex-end;gap:12px">
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;transform:translateX({{ dragX }}px);transition:{{ dragTransition }};opacity:{{ dragOpacity }}">
@@ -293,6 +295,54 @@
               <button onClick="{{ saveSet }}" style="flex:1;height:48px;border-radius:999px;border:0;background:var(--ac);color:var(--on-ac);font:600 15px 'Open Sans';cursor:pointer" style-hover="background:var(--ach)">Save</button>
             </div>
           </sc-if>
+          <sc-if value="{{ isSettingsSheet }}">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 18px 'Open Sans'">Settings</span><button onClick="{{ closeSheet }}" style="border:0;background:none;color:var(--ac);font:600 15px 'Open Sans';cursor:pointer">Done</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font:600 11px 'Open Sans';color:var(--mu);letter-spacing:.4px;text-transform:uppercase;padding-left:4px">Appearance</span>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+                <sc-for list="{{ themeCards }}" as="t" hint-placeholder-count="2">
+                  <button onClick="{{ t.pick }}" aria-label="{{ t.aria }}" style="border:{{ t.border }};border-radius:14px;background:var(--surf);padding:8px;display:flex;flex-direction:column;gap:8px;align-items:stretch;cursor:pointer;color:var(--tx);text-align:left">
+                    <div aria-hidden="true" style="height:118px;border-radius:9px;background:{{ t.scr }};padding:10px 8px 8px;display:flex;flex-direction:column;gap:6px">
+                      <div style="width:52%;height:8px;border-radius:4px;background:{{ t.tx }}"></div>
+                      <div style="background:{{ t.surf }};border:1px solid {{ t.bd }};border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px"><div style="width:72%;height:5px;border-radius:3px;background:{{ t.tx }}"></div><div style="width:46%;height:4px;border-radius:2px;background:{{ t.mu }}"></div></div>
+                      <div style="background:{{ t.surf }};border:1px solid {{ t.bd }};border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px"><div style="width:60%;height:5px;border-radius:3px;background:{{ t.tx }}"></div><div style="width:38%;height:4px;border-radius:2px;background:{{ t.mu }}"></div></div>
+                      <div style="margin-top:auto;height:14px;border-radius:7px;background:{{ t.ac }}"></div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 2px">
+                      <span style="font:600 14px 'Open Sans'">{{ t.name }}</span>
+                      <sc-if value="{{ t.sel }}"><span style="flex:none;display:inline-block;width:20px;height:20px;background:var(--ac);-webkit-mask:url(icons/check.svg) center/contain no-repeat;mask:url(icons/check.svg) center/contain no-repeat"></span></sc-if>
+                      <sc-if value="{{ t.notSel }}"><span style="flex:none;width:18px;height:18px;border-radius:9px;border:1.5px solid var(--bd2)"></span></sc-if>
+                    </div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font:600 11px 'Open Sans';color:var(--mu);letter-spacing:.4px;text-transform:uppercase;padding-left:4px">Workout</span>
+              <div style="border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column">
+                <div style="padding:12px 14px;border-bottom:1px solid var(--div);display:flex;flex-direction:column;gap:8px">
+                  <span style="font:600 14px 'Open Sans'">‹ › buttons go to</span>
+                  <div style="display:flex;border:1px solid var(--bd);border-radius:999px;padding:2px">
+                    <sc-for list="{{ stepOpts }}" as="o">
+                      <button onClick="{{ o.pick }}" style="flex:1;height:30px;border:0;border-radius:999px;font:600 12px 'Open Sans';cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="padding:12px 14px;border-bottom:1px solid var(--div);display:flex;align-items:center;justify-content:space-between;gap:12px">
+                  <span style="font:600 14px 'Open Sans'">Show last session</span>
+                  <button onClick="{{ toggleLast }}" aria-label="{{ lastAria }}" style="flex:none;width:51px;height:31px;border-radius:16px;border:0;padding:2px;background:{{ lastTrack }};display:flex;justify-content:{{ lastJustify }};cursor:pointer"><span style="width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></button>
+                </div>
+                <div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+                  <span style="font:600 14px 'Open Sans'">Weight step</span>
+                  <div style="display:flex;align-items:center;border:1px solid var(--bd);border-radius:999px;height:36px;overflow:hidden">
+                    <button onClick="{{ decStep }}" aria-label="Smaller weight step" style="width:36px;height:100%;border:0;background:var(--bg);color:var(--ac);font:600 18px Inter;cursor:pointer">−</button>
+                    <span style="min-width:56px;text-align:center;font:600 14px Inter">{{ stepText }}</span>
+                    <button onClick="{{ incStep }}" aria-label="Larger weight step" style="width:36px;height:100%;border:0;background:var(--bg);color:var(--ac);font:600 18px Inter;cursor:pointer">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
         </div>
       </sc-if>
     </div>
@@ -309,18 +359,19 @@
       <div>Crunch "45→40 lb" is logged as 45 lb with a note that it dropped to 40.</div>
       <div>Weighted exercises get a Volume (reps × lb) chart in Progress.</div>
     </div>
-    <div>On a workout day, use the ‹ › buttons next to the date to go to the previous or next day. Tweaks sets whether they step through every day or only days with a workout.</div>
+    <div>On a workout day, use the ‹ › buttons next to the date to go to the previous or next day. The gear on a workout day opens Settings: theme (Blue or Drip), whether the buttons step through every day or only days with a workout, the last-session summary and the weight step. Your choices are remembered.</div>
     <button onClick="{{ reset }}" style="align-self:flex-start;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--surf);color:var(--ac);font:600 12px 'Open Sans';cursor:pointer">Reset sample data</button>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dayStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Every day&quot;,&quot;Logged days only&quot;],&quot;default&quot;:&quot;Every day&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showLastSession&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;weightStep&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:25,&quot;unit&quot;:&quot;lb&quot;,&quot;tsType&quot;:&quot;number&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Blue&quot;,&quot;Drip&quot;],&quot;default&quot;:&quot;Blue&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dayStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Every day&quot;,&quot;Logged days only&quot;],&quot;default&quot;:&quot;Every day&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showLastSession&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;weightStep&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:25,&quot;unit&quot;:&quot;lb&quot;,&quot;tsType&quot;:&quot;number&quot;}}">
 const KEY = 'wt-proto-v3';
+const SKEY = 'wt-proto-settings';
 const TODAY = '2026-11-30';
 const EX = {
   pullups: { name: 'Pull-ups', short: 'Pull-ups', tag: 'Bodyweight', bw: true, lb: '' },
   dips: { name: 'Dips', short: 'Dips', tag: 'Bodyweight', bw: true, lb: '' },
-  lateral: { name: 'Lateral Dumbbell Raise', short: 'Lateral raise', tag: 'Cable machine', lb: '5' },
+  lateral: { name: 'Lateral Raise', short: 'Lateral raise', tag: 'Cable machine', lb: '5' },
   deltoid: { name: 'Deltoid Raise', short: 'Deltoid raise', tag: 'Machine', lb: '5' },
   triceps: { name: 'Triceps', short: 'Triceps', tag: 'Cable machine', lb: '10' },
   shrugs: { name: 'Shrugs', short: 'Shrugs', tag: 'Plates', lb: '35' },
@@ -328,7 +379,7 @@ const EX = {
   crunch: { name: 'Hip Abduction Crunch', short: 'Crunch', tag: 'Machine', lb: '40' },
   squats: { name: 'Barbell Squats', short: 'Squats', tag: 'Barbell', lb: '115', reps: '8' }
 };
-const ORDER = ['pullups', 'squats', 'dips', 'lateral', 'deltoid', 'triceps', 'shrugs', 'hipabd', 'crunch'];
+const ORDER = ['pullups', 'squats', 'hipabd', 'dips', 'lateral', 'deltoid', 'triceps', 'shrugs', 'crunch'];
 const XS = 'Extra set after 1 hour';
 const LOG = {
   pullups: [['10-25', [6.5, 5, 4.5]], ['10-30', [6.3, 5, 5]], ['11-06', [5.8, 4, 2]], ['11-13', [6, 4, 2, 4]], ['11-20', [5.4, 5.3, 4.4, [2.5, '', XS]]], ['11-24', [6.1, 5.3, 4.1, [3.7, '', XS]]], ['11-29', [6, 6, 5]]],
@@ -348,7 +399,9 @@ const LOG = {
 };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const TH = { ac: '#1475C5', ach: '#0F63A8', acd: '#0A3C64', onac: '#fff', tint: '#E6F1FB', hov: '#F6FAFE', bd2: '#9DB8D3', bd: '#CCD8E5', div: '#E3EAF2', bg: '#F3F6FA', surf: '#fff', tx: '#14263A', mu: '#5B6B7C', fa: '#8A99A8', dis: '#C3CDD8', page: '#E8EDF3', pos: '#1B7F4B', dng: '#C62828', dngbd: '#E7B4B4', a1: 'rgba(20,117,197,.08)', a2: 'rgba(20,117,197,.15)', bar: 'rgba(255,255,255,.96)' };
+const TH = { ac: '#1475C5', ach: '#0F63A8', acd: '#0A3C64', onac: '#fff', tint: '#E6F1FB', hov: '#F6FAFE', bd2: '#9DB8D3', bd: '#CCD8E5', div: '#E3EAF2', bg: '#F3F6FA', surf: '#fff', tx: '#14263A', mu: '#5B6B7C', fa: '#8A99A8', dis: '#C3CDD8', page: '#E8EDF3', pos: '#1B7F4B', dng: '#C62828', dngbd: '#E7B4B4', a1: 'rgba(20,117,197,.08)', a2: 'rgba(20,117,197,.15)', bar: 'rgba(255,255,255,.96)', scr: '#F3F6FA' };
+const TH_NEON = { ac: '#F472C4', ach: '#F78ED2', acd: '#FFB0DF', onac: '#24105F', tint: 'rgba(244,114,196,.16)', hov: 'rgba(255,255,255,.05)', bd2: '#8A63C9', bd: '#5A3A9E', div: '#4A2C8E', bg: '#2F1679', surf: '#3A1D84', tx: '#C9B4EC', mu: '#C9B4EC', fa: '#AE95DA', dis: '#7A5FB5', page: 'linear-gradient(160deg,#1A0B4A 0%,#2A1470 45%,#6A1E9A 100%)', pos: '#5EE3A0', dng: '#FF8A9A', dngbd: '#8A3A6A', a1: 'rgba(244,114,196,.18)', a2: 'rgba(244,114,196,.32)', bar: 'rgba(36,16,95,.94)', scr: 'linear-gradient(180deg,#2A1470 0%,#341780 55%,#55208F 100%)' };
+const THEMES = { 'Blue': TH, 'Drip': TH_NEON };
 const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -380,13 +433,16 @@ const summary = (e) => e.sets.length ? e.sets.map(s => setLabel(s, EX[e.ex])).jo
 
 class Component extends DCLogic {
   state = (() => {
-    let days = null;
+    let days = null, settings = null;
     try { days = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    return { days: days || seed(), tab: 'today', view: { name: 'day', dayId: TODAY }, edit: false, sheet: null, editing: null, draft: null, pEx: 'pullups', metric: null };
+    try { settings = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {}
+    return { days: days || seed(), settings: settings || {}, tab: 'today', view: { name: 'day', dayId: TODAY }, edit: false, sheet: null, editing: null, draft: null, pEx: 'pullups', metric: null };
   })();
 
+  pref(k, def) { const st = this.state.settings || {}; return st[k] ?? this.props[k] ?? def; }
+  setPref(p) { const settings = { ...(this.state.settings || {}), ...p }; this.setState({ settings }); try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} }
   neighbor(id, dir) {
-    if ((this.props.dayStep ?? 'Every day') === 'Logged days only') {
+    if (this.pref('dayStep', 'Every day') === 'Logged days only') {
       const ids = Array.from(new Set(this.state.days.filter(d => d.entries.length).map(d => d.date).concat([TODAY]))).sort();
       const next = dir > 0 ? ids.find(x => x > id) : ids.filter(x => x < id).pop();
       return next || null;
@@ -429,14 +485,30 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state, v = s.view;
-    const showLastProp = this.props.showLastSession ?? true;
-    const inc = this.props.weightStep ?? 5;
+    const showLastProp = this.pref('showLastSession', true);
+    const inc = this.pref('weightStep', 5);
+    const themeName = THEMES[this.pref('theme', 'Blue')] ? this.pref('theme', 'Blue') : 'Blue';
+    const dayStepPref = this.pref('dayStep', 'Every day');
     const go = (tab) => {
       const view = tab === 'today' ? { name: 'day', dayId: TODAY } : { name: tab };
       this.setState({ tab, view, edit: false, sheet: null });
     };
     const out = {
-      th: TH,
+      th: THEMES[themeName],
+      isSettingsSheet: s.sheet === 'settings',
+      openSettings: () => this.setState({ sheet: 'settings', edit: false }),
+      themeCards: Object.keys(THEMES).map(name => {
+        const t = THEMES[name], sel = name === themeName;
+        return { name, sel, notSel: !sel, aria: name + ' theme' + (sel ? ', selected' : ''), scr: t.scr, surf: t.surf, bd: t.bd, tx: t.tx, mu: t.mu, ac: t.ac,
+          border: sel ? '2px solid var(--ac)' : '2px solid var(--bd)', pick: () => this.setPref({ theme: name }) };
+      }),
+      stepOpts: [['Every day', 'Every day'], ['Logged days only', 'Workout days']].map(([val, label]) => ({ label, pick: () => this.setPref({ dayStep: val }), bg: dayStepPref === val ? 'var(--ac)' : 'transparent', fg: dayStepPref === val ? 'var(--on-ac)' : 'var(--mu)' })),
+      toggleLast: () => this.setPref({ showLastSession: !showLastProp }),
+      lastAria: 'Show last session, ' + (showLastProp ? 'on' : 'off'),
+      lastTrack: showLastProp ? 'var(--ac)' : 'var(--bd)', lastJustify: showLastProp ? 'flex-end' : 'flex-start',
+      stepText: inc + ' lb',
+      decStep: () => this.setPref({ weightStep: Math.max(1, inc - (inc > 5 ? 5 : 1)) }),
+      incStep: () => this.setPref({ weightStep: Math.min(25, inc + (inc >= 5 ? 5 : 1)) }),
       sbBg: 'transparent', sbFg: 'var(--tx)',
       goToday: () => go('today'), goHistory: () => go('history'), goProgress: () => go('progress'),
       tabTodayOp: s.tab === 'today' ? 1 : 0.5, tabTodayFg: s.tab === 'today' ? 'var(--ac)' : 'var(--mu)',
