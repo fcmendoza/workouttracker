@@ -34,6 +34,26 @@ struct Entry: Codable, Hashable, Identifiable {
     var id: String
     var exercise: Exercise
     var sets: [WorkoutSet]
+    /// Form cues, machine settings, how it felt (design v5).
+    var note: String
+
+    init(id: String, exercise: Exercise, sets: [WorkoutSet], note: String = "") {
+        self.id = id
+        self.exercise = exercise
+        self.sets = sets
+        self.note = note
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, exercise, sets, note }
+
+    /// Files saved before v5 have no `note`; they must still load.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        exercise = try c.decode(Exercise.self, forKey: .exercise)
+        sets = try c.decodeIfPresent([WorkoutSet].self, forKey: .sets) ?? []
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+    }
 
     var totalReps: Double { sets.reduce(0) { $0 + Num.parse($1.reps) } }
 }

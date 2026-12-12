@@ -3,13 +3,14 @@ import Foundation
 /// The fixed exercise catalog. `allCases` is the order the add sheet and the
 /// Progress chips list them in.
 enum Exercise: String, Codable, CaseIterable, Identifiable {
-    case pullups, dips, lateral, deltoid, triceps, shrugs, hipabd, crunch
+    case pullups, squats, dips, lateral, deltoid, triceps, shrugs, hipabd, crunch
 
     var id: String { rawValue }
 
     var name: String {
         switch self {
         case .pullups: "Pull-ups"
+        case .squats: "Barbell Squats"
         case .dips: "Dips"
         case .lateral: "Lateral Dumbbell Raise"
         case .deltoid: "Deltoid Raise"
@@ -24,6 +25,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
     var shortName: String {
         switch self {
         case .pullups: "Pull-ups"
+        case .squats: "Squats"
         case .dips: "Dips"
         case .lateral: "Lateral raise"
         case .deltoid: "Deltoid raise"
@@ -40,12 +42,22 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .lateral, .triceps: "Cable machine"
         case .deltoid, .hipabd, .crunch: "Machine"
         case .shrugs: "Plates"
+        case .squats: "Barbell"
         }
     }
 
     /// Bodyweight exercises treat the weight field as optional added lb, and
     /// have no Volume chart.
     var isBodyweight: Bool { self == .pullups || self == .dips }
+
+    /// The reps a brand-new set starts with when there's no earlier set to copy.
+    var defaultReps: String {
+        switch self {
+        case .pullups, .dips: "6"
+        case .squats: "8"
+        default: "15"
+        }
+    }
 
     /// The weight a brand-new set starts with when there's no earlier set to copy.
     var defaultWeight: String {
@@ -56,6 +68,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .shrugs: "35"
         case .hipabd: "100"
         case .crunch: "40"
+        case .squats: "115"
         }
     }
 

@@ -141,29 +141,34 @@ struct ProgressScreen: View {
     private func sessionList(_ sessions: [Session], _ metric: Metric) -> some View {
         VStack(spacing: 0) {
             ForEach(sessions.reversed()) { session in
-                HStack(spacing: 12) {
-                    Text(DayKey.short(session.date))
-                        .font(.sans(13, .semibold))
-                        .foregroundStyle(Theme.ink)
-                        .frame(width: 78, alignment: .leading)
-                    Text(Summary.entry(session.entry))
-                        .font(.numeric(13, .medium))
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(Num.format(session.value(metric)))
-                        .font(.numeric(14, .bold))
-                        .foregroundStyle(Theme.navy)
+                NavigationLink(value: Route.day(session.date)) {
+                    HStack(spacing: 12) {
+                        Text(DayKey.short(session.date))
+                            .font(.sans(13, .semibold))
+                            .foregroundStyle(Theme.ink)
+                            .frame(width: 78, alignment: .leading)
+                        Text(Summary.entry(session.entry))
+                            .font(.numeric(13, .medium))
+                            .foregroundStyle(Theme.muted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(Num.format(session.value(metric)))
+                            .font(.numeric(14, .bold))
+                            .foregroundStyle(Theme.navy)
+                        Chevron(size: 20)
+                    }
+                    .padding(.vertical, 11)
+                    .padding(.horizontal, 14)
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(.vertical, 11)
-                .padding(.horizontal, 14)
+                .buttonStyle(PressableRowStyle())
                 .overlay(alignment: .bottom) {
                     if session.id != sessions.first?.id { Theme.divider.frame(height: 1) }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityHint("Opens that day")
+                .accessibilityIdentifier("session-\(session.date)")
             }
         }
         .card(shadow: false)
-        .accessibilityIdentifier("session-list")
     }
 }
 

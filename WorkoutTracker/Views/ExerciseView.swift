@@ -39,17 +39,28 @@ struct ExerciseView: View {
                     VStack(spacing: 12) {
                         if let last { lastSessionBanner(last) }
                         sets(entry)
+                        notes
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    composer(entry, current) { id in
-                        // After the new card is laid out.
-                        DispatchQueue.main.async {
-                            withAnimation(.snappy) { proxy.scrollTo(id, anchor: .bottom) }
+                    // Out of the way while the notes are typed, or the keyboard
+                    // and composer together would leave no room to see them.
+                    if focus != .note {
+                        composer(entry, current) { id in
+                            // After the new card is laid out.
+                            DispatchQueue.main.async {
+                                withAnimation(.snappy) { proxy.scrollTo(id, anchor: .bottom) }
+                            }
                         }
+                    }
+                }
+                .onChange(of: focus) { _, field in
+                    guard field == .note else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        withAnimation(.snappy) { proxy.scrollTo(NotesAnchor.id, anchor: .bottom) }
                     }
                 }
             }
@@ -95,6 +106,20 @@ struct ExerciseView: View {
     }
 
     private func lastSessionBanner(_ last: (date: String, entry: Entry)) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            lastSessionSummary(last)
+            if !last.entry.note.isEmpty {
+                Text("Last note: \u{201C}\(last.entry.note)\u{201D}")
+                    .font(.sans(12, .italic))
+                    .lineSpacing(2)
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 14)
+                    .accessibilityIdentifier("last-note")
+            }
+        }
+    }
+
+    private func lastSessionSummary(_ last: (date: String, entry: Entry)) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("Last · \(DayKey.short(last.date))")
                 .font(.sans(12, .semibold))
@@ -181,6 +206,38 @@ struct ExerciseView: View {
         .accessibilityIdentifier("set-\(number)")
     }
 
+    // MARK: Notes
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FieldLabel(text: "Exercise notes").padding(.leading, 4)
+            TextField(
+                "Form cues, machine settings, how it felt",
+                text: Binding(
+                    get: { store.entry(entryID, on: date)?.note ?? "" },
+                    set: { store.setNote($0, forEntry: entryID, on: date) }
+                ),
+                axis: .vertical
+            )
+            .lineLimit(3...)
+            .font(.sans(14))
+            .lineSpacing(2)
+            .foregroundStyle(Theme.ink)
+            .focused($focus, equals: .note)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focus == .note ? Theme.accent : Theme.border))
+            .background(
+                RoundedRectangle(cornerRadius: 15).fill(Theme.focusRing).padding(-3).opacity(focus == .note ? 1 : 0)
+            )
+            .accessibilityLabel("Exercise notes")
+            .accessibilityIdentifier("exercise-note")
+        }
+        .padding(.top, 4)
+        .id(NotesAnchor.id)
+    }
+
     // MARK: Composer
 
     private func composer(_ entry: Entry, _ current: SetDraft, logged: @escaping (UUID) -> Void) -> some View {
@@ -239,6 +296,11 @@ struct ExerciseView: View {
 private enum DraftField: Hashable {
     case reps
     case lb
+    case note
+}
+
+private enum NotesAnchor {
+    static let id = "exercise-notes"
 }
 
 private struct SetTarget: Identifiable {

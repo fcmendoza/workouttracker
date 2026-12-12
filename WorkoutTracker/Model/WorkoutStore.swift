@@ -95,6 +95,10 @@ final class WorkoutStore {
         updateDay(date) { $0.note = note }
     }
 
+    func setNote(_ note: String, forEntry id: String, on date: String) {
+        updateEntry(id, on: date) { $0.note = note }
+    }
+
     /// Adds `exercise` to the day, unless it's there already. Returns its entry ID either way.
     @discardableResult
     func addEntry(_ exercise: Exercise, on date: String) -> String {

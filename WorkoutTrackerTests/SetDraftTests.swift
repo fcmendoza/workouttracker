@@ -22,6 +22,7 @@ final class SetDraftTests: XCTestCase {
     func testThenFromTheExerciseDefaults() {
         XCTAssertEqual(SetDraft.start(for: entry(.dips, []), lastSession: nil), SetDraft(reps: "6", lb: ""))
         XCTAssertEqual(SetDraft.start(for: entry(.shrugs, []), lastSession: nil), SetDraft(reps: "15", lb: "35"))
+        XCTAssertEqual(SetDraft.start(for: entry(.squats, []), lastSession: nil), SetDraft(reps: "8", lb: "115"), "v6: squats start at 8")
     }
 
     func testRepsStepByOneAndStopAtZero() {

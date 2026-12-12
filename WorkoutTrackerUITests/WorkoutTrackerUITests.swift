@@ -167,6 +167,44 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["history-2026-09-22"].waitForExistence(timeout: 3) || app.buttons["history-2026-11-29"].exists)
     }
 
+    func testExerciseNotes() {
+        let app = launch()
+        app.tabBars.buttons["History"].tap()
+        app.buttons["history-2026-11-29"].tap()
+        app.buttons["entry-pullups"].tap()
+        let note = app.descendants(matching: .any)["exercise-note"].firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 3))
+
+        // The composer steps aside while the note is typed.
+        note.tap()
+        note.typeText("Wide grip, slow negatives")
+        XCTAssertFalse(app.buttons["log-set"].exists)
+        sleep(1)
+        screenshot("exercise-notes-typing")
+        app.toolbars.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["log-set"].waitForExistence(timeout: 3))
+        sleep(1)
+        screenshot("exercise-notes")
+
+        // The day's card shows it, and it survives a relaunch.
+        app.navigationBars.buttons["Sun 11/29"].tap()
+        let card = app.buttons["entry-pullups"]
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        waitForLabel(of: card, containing: "Wide grip, slow negatives")
+        screenshot("day-entry-note")
+
+        app.terminate()
+        let relaunched = launch(reset: false)
+        // Next time, it's under the last-session banner.
+        relaunched.buttons["add-exercise"].tap()
+        relaunched.buttons["add-option-pullups"].tap()
+        let lastNote = relaunched.staticTexts["last-note"]
+        XCTAssertTrue(lastNote.waitForExistence(timeout: 3))
+        XCTAssertEqual(lastNote.label, "Last note: \u{201C}Wide grip, slow negatives\u{201D}")
+        sleep(1)
+        screenshot("exercise-last-note")
+    }
+
     func testPastDays() {
         let app = launch()
 
@@ -184,7 +222,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.buttons["cal-2026-11-29"].tap()
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["day-total"].label, "3 exercises · 9 sets · 139 reps")
-        XCTAssertTrue(app.navigationBars.buttons["Today"].exists)
+        XCTAssertTrue(app.buttons["jump-today"].exists)
 
         // Swap it for an empty day in October and log a workout there.
         app.buttons["change-date"].tap()
@@ -209,7 +247,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         screenshot("past-day-in-today-tab")
 
         // Back to Today, which is still empty; the October day is in History.
-        app.navigationBars.buttons["Today"].tap()
+        app.buttons["jump-today"].tap()
         XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.buttons["history-2026-10-28"].waitForExistence(timeout: 3))
@@ -223,6 +261,130 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Saturday"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.navigationBars.buttons["History"].exists)
         screenshot("history-past-day")
+    }
+
+    func testSwipingDoesNotChangeDay() {
+        let app = launch()
+        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 5))
+        // v6 dropped swiping; only ‹ › change the day.
+        app.staticTexts["No exercises yet"].swipeRight()
+        sleep(1)
+        XCTAssertFalse(app.staticTexts["Sunday"].exists)
+        XCTAssertFalse(app.buttons["jump-today"].exists)
+
+        // "‹ Today" comes back from any day, and so does tapping the tab.
+        app.buttons["previous-day"].tap()
+        XCTAssertTrue(app.buttons["jump-today"].waitForExistence(timeout: 3))
+        app.staticTexts["day-total"].swipeLeft()
+        sleep(1)
+        XCTAssertTrue(app.staticTexts["Sunday"].exists)
+        app.buttons["jump-today"].tap()
+        XCTAssertFalse(app.buttons["jump-today"].waitForExistence(timeout: 1))
+        app.buttons["previous-day"].tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+    }
+
+    func testSquats() {
+        let app = launch()
+        app.buttons["add-exercise"].tap()
+        let squats = app.buttons["add-option-squats"]
+        XCTAssertTrue(squats.waitForExistence(timeout: 3))
+        XCTAssertTrue(squats.label.contains("Barbell Squats"), squats.label)
+        XCTAssertTrue(squats.label.contains("Barbell"), squats.label)
+        XCTAssertTrue(app.buttons["add-option-crunch"].exists, "the whole catalog is listed")
+        sleep(1)
+        screenshot("add-exercise-sheet-squats")
+
+        // A first-ever set starts at 8 reps of 115 lb.
+        squats.tap()
+        let reps = app.textFields["draft-reps"], lb = app.textFields["draft-lb"]
+        XCTAssertTrue(reps.waitForExistence(timeout: 3))
+        XCTAssertEqual(reps.value as? String, "8")
+        XCTAssertEqual(lb.value as? String, "115")
+        app.buttons["log-set"].tap()
+        XCTAssertEqual(app.buttons["set-1"].label, "Set 1: 8 reps, 115 pounds")
+        sleep(1)
+        screenshot("exercise-squats")
+
+        app.navigationBars.buttons["Today"].tap()
+        let entry = app.buttons["entry-squats"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 3))
+        XCTAssertTrue(entry.label.contains("8×115"), entry.label)
+
+        app.tabBars.buttons["Progress"].tap()
+        app.buttons["chip-squats"].tap()
+        XCTAssertEqual(app.staticTexts["latest-value"].label, "8 reps")
+        XCTAssertTrue(app.buttons["metric-volume"].exists, "squats are weighted")
+        app.buttons["metric-volume"].tap()
+        XCTAssertEqual(app.staticTexts["latest-value"].label, "920 lb")
+        sleep(1)
+        screenshot("progress-squats")
+    }
+
+    func testDayButtons() {
+        let app = launch()
+        let previous = app.buttons["previous-day"], next = app.buttons["next-day"]
+        XCTAssertTrue(previous.waitForExistence(timeout: 5))
+        XCTAssertEqual(previous.label, "Previous day, Sun 11/29")
+        XCTAssertEqual(next.label, "No later day")
+        XCTAssertFalse(next.isEnabled, "no going past today")
+
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["day-total"].label, "3 exercises · 9 sets · 139 reps")
+        XCTAssertEqual(next.label, "Next day, Mon 11/30")
+        XCTAssertTrue(next.isEnabled)
+        sleep(1)
+        screenshot("day-buttons")
+
+        // They work in edit mode too, and leave it.
+        app.buttons["edit-button"].tap()
+        XCTAssertTrue(app.buttons["remove-pullups"].waitForExistence(timeout: 3))
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["Saturday"].waitForExistence(timeout: 3))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["remove-pullups"].exists)
+        next.tap()
+        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["jump-today"].exists)
+        XCTAssertFalse(next.isEnabled)
+
+        // On a day from History they move it in place; Back still goes to History.
+        app.tabBars.buttons["History"].tap()
+        app.buttons["history-2026-11-27"].tap()
+        XCTAssertTrue(app.staticTexts["Friday"].waitForExistence(timeout: 3))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Saturday"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons["History"].tap()
+        XCTAssertTrue(app.buttons["log-past-workout"].waitForExistence(timeout: 3))
+    }
+
+    func testProgressOpensADay() {
+        let app = launch()
+        app.tabBars.buttons["Progress"].tap()
+        let session = app.buttons["session-2026-11-24"]
+        XCTAssertTrue(session.waitForExistence(timeout: 3))
+        session.swipeUp()
+        sleep(1)
+        screenshot("progress-sessions")
+        session.tap()
+        XCTAssertTrue(app.staticTexts["Tuesday"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["day-total"].label, "4 exercises · 10 sets · 153.2 reps")
+        XCTAssertTrue(app.navigationBars.buttons["Progress"].exists)
+        sleep(1)
+        screenshot("progress-day")
+
+        // ‹ › move it like any day, and the date picker keeps Back on Progress.
+        app.buttons["previous-day"].tap()
+        XCTAssertTrue(app.staticTexts["Monday"].waitForExistence(timeout: 3))
+        app.buttons["change-date"].tap()
+        app.buttons["cal-2026-11-29"].tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons["Progress"].tap()
+        XCTAssertTrue(app.staticTexts["latest-value"].waitForExistence(timeout: 3))
     }
 
     func testProgress() {

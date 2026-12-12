@@ -96,11 +96,33 @@ final class WorkoutStoreTests: XCTestCase {
         let id = store.addEntry(.dips, on: today)
         store.addSet(reps: "12", lb: "", to: id, on: today)
         store.setNote("Good energy", on: today)
+        store.setNote("Seat on 4", forEntry: id, on: today)
 
         let loaded = try XCTUnwrap(WorkoutStore.load(url))
         XCTAssertEqual(loaded.count, 23)
         XCTAssertEqual(loaded.first?.note, "Good energy")
+        XCTAssertEqual(loaded.first?.entries.first?.note, "Seat on 4")
         XCTAssertEqual(loaded.first?.entries.first?.sets.first?.id, store.day(today).entries[0].sets[0].id)
+    }
+
+    /// A log saved before exercise notes existed (as on the phone) still loads.
+    func testAFileWithoutExerciseNotesLoads() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appending(path: "workouts.json")
+        let old = """
+        {"version": 1, "days": [{"date": "2026-12-08", "note": "With trainer", "entries": [
+          {"id": "2026-12-08-pullups", "exercise": "pullups",
+           "sets": [{"id": "6F1C2D1E-1111-4222-8333-944455556666", "reps": "6", "lb": "", "note": ""}]}
+        ]}]}
+        """
+        try Data(old.utf8).write(to: url)
+
+        let loaded = try XCTUnwrap(WorkoutStore.load(url))
+        XCTAssertEqual(loaded.first?.entries.first?.note, "")
+        XCTAssertEqual(loaded.first?.entries.first?.sets.first?.reps, "6")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path()), ["workouts.json"])
     }
 
     func testAnUnreadableFileIsMovedAsideNotLost() throws {

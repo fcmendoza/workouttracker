@@ -10,14 +10,13 @@ struct SetDraft: Equatable {
     static let weightStep = 5.0
 
     /// What the composer starts with: the last set logged this session, else the
-    /// first set of the last session, else 6 reps (bodyweight) or 15 at the
-    /// exercise's default weight.
+    /// first set of the last session, else the exercise's default reps and weight.
     static func start(for entry: Entry, lastSession: Entry?) -> SetDraft {
         if let set = entry.sets.last ?? lastSession?.sets.first {
             return SetDraft(reps: set.reps, lb: set.lb)
         }
         let exercise = entry.exercise
-        return SetDraft(reps: exercise.isBodyweight ? "6" : "15", lb: exercise.defaultWeight)
+        return SetDraft(reps: exercise.defaultReps, lb: exercise.defaultWeight)
     }
 
     /// One rep up or down, never below 0. "6.5" goes to "7.5".

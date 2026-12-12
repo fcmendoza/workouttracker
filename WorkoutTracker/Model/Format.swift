@@ -113,6 +113,18 @@ enum DayKey {
     static func full(_ key: String) -> String {
         "\(monthDay(key))/\(parts(key).year)"
     }
+
+    /// The day before (-1) or after (+1), or nil past `today`. Where ‹ and ›
+    /// on a workout day go.
+    static func neighbor(of key: String, by offset: Int, today: String) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let p = parts(key)
+        guard let date = calendar.date(from: DateComponents(year: p.year, month: p.month, day: p.day)),
+              let moved = calendar.date(byAdding: .day, value: offset, to: date) else { return nil }
+        let next = self.key(for: moved, calendar: calendar)
+        return next > today ? nil : next
+    }
 }
 
 /// One month of the date picker's calendar. Worked out in UTC, like `DayKey.weekday`.

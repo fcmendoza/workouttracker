@@ -1,54 +1,60 @@
 import SwiftUI
 
-/// One workout day: Today, or a past day opened from History or the date picker.
+/// One workout day: Today, or a past day opened from History, Progress or
+/// the date picker. ‹ and › go to the day before or after.
 struct DayView: View {
     @Environment(WorkoutStore.self) private var store
-    let date: String
+    /// The day the screen opened on: Today for the Today tab, else the route's.
+    let home: String
+    /// The day on screen, once ‹ ›, ‹ Today or the date picker has moved off `home`.
+    @Binding var shown: String?
     @Binding var path: [Route]
-    /// In the Today tab, whose first screen is already Today.
-    let inTodayTab: Bool
+    /// The Today tab's first screen, which offers "‹ Today" when it's on another day.
+    let isTodayRoot: Bool
 
     @State private var editing = false
     @State private var addingExercise = false
     @State private var pickingDate = false
     @FocusState private var noteFocused: Bool
 
+    /// The edge the next day slides in from: trailing for ›, leading for ‹.
+    @State private var stepEdge = Edge.trailing
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var date: String { shown ?? home }
     private var isToday: Bool { date == store.today }
 
     var body: some View {
         let day = store.day(date)
         VStack(spacing: 0) {
             header(day)
-            ScrollView {
-                VStack(spacing: 10) {
-                    ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
-                        EntryRow(
-                            entry: entry,
-                            editing: editing,
-                            isFirst: index == 0,
-                            isLast: index == day.entries.count - 1,
-                            open: { path.append(.exercise(day: date, entry: entry.id)) },
-                            remove: { remove(entry, from: day) },
-                            move: { offset in
-                                withAnimation(.snappy) { store.moveEntry(entry.id, by: offset, on: date) }
-                            }
-                        )
-                    }
-                    if day.entries.isEmpty {
-                        emptyState
-                    }
-                    addButton
-                    notes(day)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 20)
+            // Keyed by date, so ‹ › slide the old day out while the new one
+            // slides in, in one motion like a navigation push.
+            ZStack {
+                dayList(day)
+                    .id(date)
+                    .transition(stepTransition)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .background(Theme.background)
         .hiddenNavigationTitle(isToday ? "Today" : DayKey.short(date))
         .toolbar {
+            if isTodayRoot && !isToday {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        show(store.today)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image("IconBack").resizable().frame(width: 20, height: 20)
+                            Text("Today").font(.sans(15, .semibold))
+                        }
+                        // Lines the arrow up with the system back button's.
+                        .padding(.leading, -8)
+                    }
+                    .accessibilityLabel("Back to Today")
+                    .accessibilityIdentifier("jump-today")
+                }
+            }
             if !day.entries.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(editing ? "Done" : "Edit") {
@@ -72,19 +78,81 @@ struct DayView: View {
         .onDisappear { editing = false }
     }
 
-    private func header(_ day: WorkoutDay) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ScreenTitle(text: isToday ? "Today" : DayKey.weekdayLong[DayKey.weekday(date)])
-            dateButton(isToday ? "\(DayKey.weekdayLong[DayKey.weekday(date)]), \(DayKey.full(date))" : DayKey.full(date))
-            if !day.entries.isEmpty {
-                TagPill(text: Summary.day(day), font: .numeric(12, .semibold), vertical: 5, horizontal: 11)
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("day-total")
+    private func dayList(_ day: WorkoutDay) -> some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                if !day.entries.isEmpty {
+                    TagPill(text: Summary.day(day), font: .numeric(12, .semibold), vertical: 5, horizontal: 11)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("day-total")
+                }
+                ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
+                    EntryRow(
+                        entry: entry,
+                        editing: editing,
+                        isFirst: index == 0,
+                        isLast: index == day.entries.count - 1,
+                        open: { path.append(.exercise(day: date, entry: entry.id)) },
+                        remove: { remove(entry, from: day) },
+                        move: { offset in
+                            withAnimation(.snappy) { store.moveEntry(entry.id, by: offset, on: date) }
+                        }
+                    )
+                }
+                if day.entries.isEmpty {
+                    emptyState
+                }
+                addButton
+                notes(day)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// The title and date slide with the day; the ‹ › buttons beside them stay put.
+    private func header(_ day: WorkoutDay) -> some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            ZStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ScreenTitle(text: isToday ? "Today" : DayKey.weekdayLong[DayKey.weekday(date)])
+                    dateButton(isToday ? "\(DayKey.weekdayLong[DayKey.weekday(date)]), \(DayKey.full(date))" : DayKey.full(date))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .id(date)
+                .transition(stepTransition)
+            }
+            // Keeps the sliding title from passing under the buttons.
+            .clipped()
+            HStack(spacing: 8) {
+                dayButton(by: -1)
+                dayButton(by: 1)
+            }
+            .padding(.bottom, 2)
+        }
         .padding(.horizontal, 20)
-        .padding(.bottom, 12)
+        .padding(.bottom, 4)
+    }
+
+    /// ‹ or ›. Faded and off when there's no day that way (after today).
+    private func dayButton(by offset: Int) -> some View {
+        let target = DayKey.neighbor(of: date, by: offset, today: store.today)
+        let earlier = offset < 0
+        return Button {
+            step(by: offset)
+        } label: {
+            Text(earlier ? "\u{2039}" : "\u{203A}")
+        }
+        .buttonStyle(DayStepButtonStyle())
+        .disabled(target == nil)
+        .opacity(target == nil ? 0.35 : 1)
+        .accessibilityLabel(
+            target.map { "\(earlier ? "Previous" : "Next") day, \(DayKey.short($0))" }
+                ?? (earlier ? "No earlier day" : "No later day")
+        )
+        .accessibilityIdentifier(earlier ? "previous-day" : "next-day")
     }
 
     /// The date under the title opens the date picker.
@@ -111,16 +179,34 @@ struct DayView: View {
         .accessibilityIdentifier("change-date")
     }
 
-    /// Swaps this day for the picked one. In the Today tab, picking Today goes
-    /// back to the first screen, and any other day is pushed on it, so the back
-    /// button reads "Today".
     private func go(to picked: String) {
         pickingDate = false
-        guard picked != date else { return }
-        if path.last == .day(date) { path.removeLast() }
-        if !(inTodayTab && path.isEmpty && picked == store.today) {
-            path.append(.day(picked))
+        show(picked)
+    }
+
+    /// Changes the day on screen in place, as the prototype does, so the back
+    /// button keeps going where it went before.
+    private func show(_ day: String) {
+        editing = false
+        noteFocused = false
+        shown = day == home ? nil : day
+    }
+
+    // MARK: Changing day
+
+    /// Slides the old day out and the new one in together, like a push.
+    private func step(by offset: Int) {
+        guard let next = DayKey.neighbor(of: date, by: offset, today: store.today) else { return }
+        stepEdge = offset > 0 ? .trailing : .leading
+        // A turn later, so the outgoing day has picked up the new direction
+        // before it's removed (a removed view keeps its last transition).
+        DispatchQueue.main.async {
+            withAnimation(.smooth(duration: 0.32)) { show(next) }
         }
+    }
+
+    private var stepTransition: AnyTransition {
+        reduceMotion ? .opacity : .push(from: stepEdge)
     }
 
     private var emptyState: some View {
@@ -234,6 +320,14 @@ private struct EntryRow: View {
                         Text(entry.sets.isEmpty ? "Tap to log sets" : Summary.counts(sets: entry.sets.count, reps: entry.totalReps))
                             .font(.sans(12))
                             .foregroundStyle(Theme.muted)
+                        if !entry.note.isEmpty {
+                            // One line, like the prototype's; the whole note is on the exercise.
+                            Text("\u{201C}\(entry.note)\u{201D}")
+                                .font(.sans(12, .italic))
+                                .foregroundStyle(Theme.muted)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if !editing {
@@ -277,3 +371,17 @@ private struct DashedButtonStyle: ButtonStyle {
             .background(Capsule().fill(configuration.isPressed ? Theme.accentSoft : .clear))
     }
 }
+
+/// The 40 pt round ‹ › buttons beside the day's title.
+private struct DayStepButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.numeric(20, .semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(width: 40, height: 40)
+            .background(configuration.isPressed ? Theme.accentSoft : Theme.surface, in: Circle())
+            .overlay(Circle().strokeBorder(configuration.isPressed ? Theme.borderStrong : Theme.border))
+            .contentShape(Circle())
+    }
+}
+
