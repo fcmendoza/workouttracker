@@ -11,19 +11,27 @@ enum SettingsKey {
 }
 
 /// The app's look. Blue is the original light palette, Dark its navy
-/// counterpart (v8), Drip v7's dark purple and pink one, and Drip Alt Drip on a
-/// glowing violet background (v8). The raw values are the prototype's names,
-/// which is what's stored.
+/// counterpart (v8), Drip v7's dark purple and pink one, and Ember Drip's look
+/// in warm orange (v9, in place of v8's Drip Alt). The raw values are the
+/// prototype's names, which is what's stored.
 enum AppTheme: String, CaseIterable, Identifiable {
     case blue = "Blue"
     case dark = "Dark"
     case drip = "Drip"
-    case dripAlt = "Drip Alt"
+    case ember = "Ember"
 
     var id: String { rawValue }
     var name: String { rawValue }
-    /// For accessibility identifiers: "drip-alt".
+    /// For accessibility identifiers: "ember".
     var key: String { rawValue.lowercased().replacingOccurrences(of: " ", with: "-") }
+
+    /// v9 replaced v8's Drip Alt with Ember, so a saved Drip Alt becomes Ember
+    /// rather than falling back to Blue.
+    static func migrate(_ defaults: UserDefaults = .standard) {
+        if defaults.string(forKey: SettingsKey.theme) == "Drip Alt" {
+            defaults.set(AppTheme.ember.rawValue, forKey: SettingsKey.theme)
+        }
+    }
 }
 
 /// Where ‹ › go: the day before or after, or the nearest day with a workout.

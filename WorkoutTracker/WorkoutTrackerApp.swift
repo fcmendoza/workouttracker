@@ -7,6 +7,7 @@ struct WorkoutTrackerApp: App {
     @AppStorage(SettingsKey.theme) private var theme = AppTheme.blue
 
     init() {
+        AppTheme.migrate()
         Appearance.apply(AppTheme(rawValue: UserDefaults.standard.string(forKey: SettingsKey.theme) ?? "") ?? .blue)
     }
 

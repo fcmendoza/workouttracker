@@ -457,22 +457,22 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertEqual(again.staticTexts["weight-step"].label, "Weight step, 10 pounds")
     }
 
-    /// v8's Dark and Drip Alt, picked from the 2×2 grid of themes.
+    /// v8's Dark and v9's Ember, picked from the 2×2 grid of themes.
     func testNewThemes() {
         let app = launch()
         app.buttons["settings-button"].tap()
-        let cards = ["blue", "dark", "drip", "drip-alt"].map { app.buttons["theme-\($0)"] }
+        let cards = ["blue", "dark", "drip", "ember"].map { app.buttons["theme-\($0)"] }
         XCTAssertTrue(cards[0].waitForExistence(timeout: 3))
         XCTAssertTrue(cards.allSatisfy(\.exists))
         XCTAssertEqual(cards[1].label, "Dark theme")
-        XCTAssertEqual(cards[3].label, "Drip Alt theme")
-        // Two by two: Blue and Dark side by side, Drip and Drip Alt below them.
+        XCTAssertEqual(cards[3].label, "Ember theme")
+        // Two by two: Blue and Dark side by side, Drip and Ember below them.
         XCTAssertEqual(cards[0].frame.minY, cards[1].frame.minY, accuracy: 1)
         XCTAssertLessThan(cards[0].frame.maxX, cards[1].frame.minX)
         XCTAssertGreaterThan(cards[2].frame.minY, cards[0].frame.maxY)
         XCTAssertEqual(cards[2].frame.minX, cards[0].frame.minX, accuracy: 1)
 
-        for (index, name) in [(1, "dark"), (3, "drip-alt")] {
+        for (index, name) in [(1, "dark"), (3, "ember")] {
             if !app.buttons["sheet-cancel"].exists { app.buttons["settings-button"].tap() }
             let card = cards[index]
             XCTAssertTrue(card.waitForExistence(timeout: 3))
@@ -507,8 +507,8 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.terminate()
         let again = launch(reset: false)
         again.buttons["settings-button"].tap()
-        XCTAssertTrue(again.buttons["theme-drip-alt"].waitForExistence(timeout: 3))
-        XCTAssertTrue(again.buttons["theme-drip-alt"].isSelected)
+        XCTAssertTrue(again.buttons["theme-ember"].waitForExistence(timeout: 3))
+        XCTAssertTrue(again.buttons["theme-ember"].isSelected)
     }
 
     func testProgress() {

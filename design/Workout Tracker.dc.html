@@ -355,12 +355,12 @@
       <div>Crunch "45→40 lb" is logged as 45 lb with a note that it dropped to 40.</div>
       <div>Weighted exercises get a Volume (reps × lb) chart in Progress.</div>
     </div>
-    <div>On a workout day, use the ‹ › buttons next to the date to go to the previous or next day. The gear on a workout day opens Settings: theme (Blue, Dark, Drip or Drip Alt), whether the buttons step through every day or only days with a workout, and the weight step. Your choices are remembered.</div>
+    <div>On a workout day, use the ‹ › buttons next to the date to go to the previous or next day. The gear on a workout day opens Settings: theme (Blue, Dark, Drip or Ember), whether the buttons step through every day or only days with a workout, and the weight step. Your choices are remembered.</div>
     <button onClick="{{ reset }}" style="align-self:flex-start;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--surf);color:var(--ac);font:600 12px 'Open Sans';cursor:pointer">Reset sample data</button>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Blue&quot;,&quot;Dark&quot;,&quot;Drip&quot;,&quot;Drip Alt&quot;],&quot;default&quot;:&quot;Blue&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dayStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Every day&quot;,&quot;Logged days only&quot;],&quot;default&quot;:&quot;Every day&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showLastSession&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;weightStep&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:25,&quot;unit&quot;:&quot;lb&quot;,&quot;tsType&quot;:&quot;number&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Blue&quot;,&quot;Dark&quot;,&quot;Drip&quot;,&quot;Ember&quot;],&quot;default&quot;:&quot;Blue&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dayStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Every day&quot;,&quot;Logged days only&quot;],&quot;default&quot;:&quot;Every day&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showLastSession&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;weightStep&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:25,&quot;unit&quot;:&quot;lb&quot;,&quot;tsType&quot;:&quot;number&quot;}}">
 const KEY = 'wt-proto-v3';
 const SKEY = 'wt-proto-settings';
 const TODAY = '2026-11-30';
@@ -396,13 +396,12 @@ const LOG = {
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const TH = { ac: '#1475C5', ach: '#0F63A8', acd: '#0A3C64', onac: '#fff', tint: '#E6F1FB', hov: '#F6FAFE', bd2: '#9DB8D3', bd: '#CCD8E5', div: '#E3EAF2', bg: '#F3F6FA', surf: '#fff', tx: '#14263A', mu: '#5B6B7C', fa: '#8A99A8', dis: '#C3CDD8', page: '#E8EDF3', pos: '#1B7F4B', dng: '#C62828', dngbd: '#E7B4B4', a1: 'rgba(20,117,197,.08)', a2: 'rgba(20,117,197,.15)', bar: 'rgba(255,255,255,.96)', scr: '#F3F6FA' };
-// Lock-screen look: deep violet base, magenta glows on the left (mid) and right (lower) edges, a darker pool in the middle.
-const DRIP_BG = 'radial-gradient(55% 30% at 0% 54%, rgba(110,24,128,.85) 0%, rgba(110,24,128,0) 100%), radial-gradient(50% 32% at 100% 74%, rgba(108,26,134,.8) 0%, rgba(108,26,134,0) 100%), radial-gradient(45% 22% at 100% 92%, rgba(96,24,130,.6) 0%, rgba(96,24,130,0) 100%), radial-gradient(70% 26% at 50% 54%, rgba(44,0,104,.75) 0%, rgba(44,0,104,0) 100%), linear-gradient(180deg, #43147C 0%, #48157C 14%, #42137A 32%, #3A0F76 55%, #3C137B 85%, #3C137B 100%)';
 const TH_NEON = { ac: '#F472C4', ach: '#F78ED2', acd: '#FFB0DF', onac: '#24105F', tint: 'rgba(244,114,196,.16)', hov: 'rgba(255,255,255,.05)', bd2: '#8A63C9', bd: '#5A3A9E', div: '#4A2C8E', bg: '#2F1679', surf: '#3A1D84', tx: '#C9B4EC', mu: '#C9B4EC', fa: '#AE95DA', dis: '#7A5FB5', page: 'linear-gradient(160deg,#1A0B4A 0%,#2A1470 45%,#6A1E9A 100%)', pos: '#5EE3A0', dng: '#FF8A9A', dngbd: '#8A3A6A', a1: 'rgba(244,114,196,.18)', a2: 'rgba(244,114,196,.32)', bar: 'rgba(36,16,95,.94)', scr: 'linear-gradient(180deg,#2A1470 0%,#341780 55%,#55208F 100%)' };
-const TH_DRIP2 = { ...TH_NEON, page: DRIP_BG, scr: DRIP_BG, bar: 'rgba(52,12,110,.92)' };
+// Ember: Drip's dark, glowing structure in warm orange (Ember palette, dark set: Night, Surface, Raised, brand orange #D97757).
+const TH_EMBER = { ac: '#D97757', ach: '#E6906A', acd: '#F0AC8A', onac: '#1C1815', tint: '#4A3027', hov: 'rgba(245,236,228,.05)', bd2: '#5A4E46', bd: '#433A34', div: '#352D28', bg: '#231E1B', surf: '#2A2420', tx: '#F5ECE4', mu: '#B3A59A', fa: '#9C8B80', dis: '#5A4E46', page: 'linear-gradient(160deg,#120F0D 0%,#1C1815 45%,#4A2A1C 100%)', pos: '#9AD6A4', dng: '#F4A3B2', dngbd: '#7A3A46', a1: 'rgba(217,119,87,.16)', a2: 'rgba(217,119,87,.32)', bar: 'rgba(35,30,27,.94)', scr: 'linear-gradient(180deg,#1C1815 0%,#221A16 55%,#3A2219 100%)' };
 // Dark counterpart of Blue: navy surfaces, the same blue lifted so it reads on dark.
 const TH_DARK = { ac: '#4DA3F0', ach: '#6DB5F4', acd: '#A9D3FA', onac: '#0A1A2B', tint: 'rgba(77,163,240,.16)', hov: 'rgba(255,255,255,.04)', bd2: '#4A6585', bd: '#2A3E57', div: '#22344A', bg: '#16253A', surf: '#172638', tx: '#E6EEF7', mu: '#9DB0C4', fa: '#7F93A8', dis: '#3E5168', page: '#0A121D', pos: '#4CC98A', dng: '#FF7B7B', dngbd: '#6B2F35', a1: 'rgba(77,163,240,.14)', a2: 'rgba(77,163,240,.3)', bar: 'rgba(16,27,42,.94)', scr: '#0E1826' };
-const THEMES = { 'Blue': TH, 'Dark': TH_DARK, 'Drip': TH_NEON, 'Drip Alt': TH_DRIP2 };
+const THEMES = { 'Blue': TH, 'Dark': TH_DARK, 'Drip': TH_NEON, 'Ember': TH_EMBER };
 const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

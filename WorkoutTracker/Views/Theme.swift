@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// One theme's colours, named after the prototype's CSS variables (`--ac`, `--bg`…).
-/// Blue's are the original design's, Drip's v7's `TH_NEON`, and Dark's and
-/// Drip Alt's v8's `TH_DARK` and `TH_DRIP2`.
+/// Blue's are the original design's, Drip's v7's `TH_NEON`, Dark's v8's
+/// `TH_DARK` and Ember's v9's `TH_EMBER`.
 struct Palette {
     struct RGBA {
         var hex: UInt32
@@ -11,14 +11,6 @@ struct Palette {
 
         var color: Color { Color(hex: hex, opacity: alpha) }
         var uiColor: UIColor { UIColor(hex: hex, alpha: alpha) }
-    }
-
-    /// One of Drip Alt's glows: CSS's `radial-gradient(rx ry at x y, color, transparent)`,
-    /// with the radii and centre as fractions of the screen.
-    struct Glow {
-        var radius: CGSize
-        var center: UnitPoint
-        var color: RGBA
     }
 
     var background: RGBA      // --bg: stepper ends, the screen behind Blue's cards
@@ -48,8 +40,6 @@ struct Palette {
     var tabBar: RGBA
     /// --scr: the screen, top to bottom. One stop for a flat colour.
     var screen: [(color: RGBA, location: Double)]
-    /// Radial glows over `screen`, bottom one first.
-    var glows: [Glow] = []
 
     /// Light text and bars (the status bar, the keyboard) for every theme but Blue.
     var colorScheme: ColorScheme
@@ -98,24 +88,22 @@ struct Palette {
         colorScheme: .dark
     )
 
-    /// Drip on the prototype's lock-screen background (`DRIP_BG`): deep violet,
-    /// magenta glows at the left and right edges and a darker pool in the middle.
-    static let dripAlt: Palette = {
-        var palette = drip
-        palette.screen = [
-            (.init(hex: 0x43147C), 0), (.init(hex: 0x48157C), 0.14), (.init(hex: 0x42137A), 0.32),
-            (.init(hex: 0x3A0F76), 0.55), (.init(hex: 0x3C137B), 0.85), (.init(hex: 0x3C137B), 1),
-        ]
-        palette.glows = [
-            Glow(radius: CGSize(width: 0.70, height: 0.26), center: UnitPoint(x: 0.5, y: 0.54), color: .init(hex: 0x2C0068, alpha: 0.75)),
-            Glow(radius: CGSize(width: 0.45, height: 0.22), center: UnitPoint(x: 1, y: 0.92), color: .init(hex: 0x601882, alpha: 0.6)),
-            Glow(radius: CGSize(width: 0.50, height: 0.32), center: UnitPoint(x: 1, y: 0.74), color: .init(hex: 0x6C1A86, alpha: 0.8)),
-            Glow(radius: CGSize(width: 0.55, height: 0.30), center: UnitPoint(x: 0, y: 0.54), color: .init(hex: 0x6E1880, alpha: 0.85)),
-        ]
-        // rgba(52,12,110,.92) over #3C137B.
-        palette.tabBar = .init(hex: 0x350D6F)
-        return palette
-    }()
+    /// Drip's dark, glowing look in warm orange: near-black browns and the
+    /// brand orange #D97757.
+    static let ember = Palette(
+        background: .init(hex: 0x231E1B), surface: .init(hex: 0x2A2420),
+        ink: .init(hex: 0xF5ECE4), muted: .init(hex: 0xB3A59A),
+        accent: .init(hex: 0xD97757), accentPressed: .init(hex: 0xE6906A), navy: .init(hex: 0xF0AC8A),
+        onAccent: .init(hex: 0x1C1815), accentSoft: .init(hex: 0x4A3027), setBadge: .init(hex: 0x4A3027),
+        border: .init(hex: 0x433A34), borderStrong: .init(hex: 0x5A4E46), divider: .init(hex: 0x352D28),
+        chevron: .init(hex: 0x9C8B80), axisLabel: .init(hex: 0x9C8B80), futureDay: .init(hex: 0x5A4E46),
+        rowPressed: .init(hex: 0xF5ECE4, alpha: 0.05), danger: .init(hex: 0xF4A3B2), dangerBorder: .init(hex: 0x7A3A46),
+        up: .init(hex: 0x9AD6A4), focusRing: .init(hex: 0xD97757, alpha: 0.32),
+        // rgba(35,30,27,.94) over #3A2219.
+        chartArea: .init(hex: 0xD97757, alpha: 0.16), tabBar: .init(hex: 0x241E1B),
+        screen: [(.init(hex: 0x1C1815), 0), (.init(hex: 0x221A16), 0.55), (.init(hex: 0x3A2219), 1)],
+        colorScheme: .dark
+    )
 
     /// `ThemeColor.clear`.
     var clear: RGBA { RGBA(hex: 0, alpha: 0) }
@@ -125,11 +113,11 @@ struct Palette {
         case .blue: .blue
         case .dark: .dark
         case .drip: .drip
-        case .dripAlt: .dripAlt
+        case .ember: .ember
         }
     }
 
-    /// The screen's colour or gradient, without the glows.
+    /// The screen's colour or gradient.
     var screenStyle: AnyShapeStyle {
         if screen.count == 1 { return AnyShapeStyle(screen[0].color.color) }
         return AnyShapeStyle(LinearGradient(
@@ -198,32 +186,13 @@ extension ThemeColor: View {
     }
 }
 
-/// A theme's screen: its colour or gradient, plus Drip Alt's glows.
+/// A theme's screen: its colour or gradient.
 struct ScreenBackground: View {
     var palette: Palette?
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        let palette = palette ?? Palette.of(theme)
-        Rectangle()
-            .fill(palette.screenStyle)
-            .overlay {
-                if !palette.glows.isEmpty {
-                    Canvas { context, size in
-                        for glow in palette.glows {
-                            var layer = context
-                            layer.translateBy(x: glow.center.x * size.width, y: glow.center.y * size.height)
-                            layer.scaleBy(x: glow.radius.width * size.width, y: glow.radius.height * size.height)
-                            let color = glow.color.color
-                            layer.fill(
-                                Path(CGRect(x: -1, y: -1, width: 2, height: 2)),
-                                with: .radialGradient(Gradient(colors: [color, color.opacity(0)]),
-                                                      center: .zero, startRadius: 0, endRadius: 1)
-                            )
-                        }
-                    }
-                }
-            }
+        Rectangle().fill((palette ?? Palette.of(theme)).screenStyle)
     }
 }
 
