@@ -38,7 +38,7 @@ struct DayView: View {
                     .transition(stepTransition)
             }
         }
-        .background(Theme.screen)
+        .screenBackground()
         .hiddenNavigationTitle(isToday ? "Today" : DayKey.short(date))
         .toolbar {
             if isTodayRoot && !isToday {
@@ -383,7 +383,7 @@ private struct EntryRow: View {
 private struct DashedButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Capsule().fill(configuration.isPressed ? Theme.accentSoft : .clear))
+            .background(Capsule().fill(configuration.isPressed ? AnyShapeStyle(Theme.accentSoft) : AnyShapeStyle(.clear)))
     }
 }
 

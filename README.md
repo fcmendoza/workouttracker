@@ -27,6 +27,16 @@ It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.h
     <td align="center"><b>Settings</b>: theme, ‹ ›, weight step</td>
     <td align="center" colspan="3">The <b>Drip</b> theme</td>
   </tr>
+  <tr>
+    <td align="center"><img src="notes/day-dark-iphonexsmax-ios18.png" width="200" alt="A day in Dark"></td>
+    <td align="center"><img src="notes/progress-dark-iphonexsmax-ios18.png" width="200" alt="Progress in Dark"></td>
+    <td align="center"><img src="notes/day-drip-alt-iphonexsmax-ios18.png" width="200" alt="A day in Drip Alt"></td>
+    <td align="center"><img src="notes/history-drip-alt-iphonexsmax-ios18.png" width="200" alt="History in Drip Alt"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">The <b>Dark</b> theme</td>
+    <td align="center" colspan="2">The <b>Drip Alt</b> theme</td>
+  </tr>
 </table>
 
 ## Features
@@ -40,7 +50,7 @@ It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.h
 - **Past days**: tap the date under a day's title ("Monday, 11/30/2026 ▾") to open a calendar and go to any other day, or tap **Log past workout** in History. Days with a workout have a dot, and future days can't be picked. A past day works just like Today: add exercises, log sets, write notes. From Today, **‹ Today** takes you back.
 - **Move between days**: on any workout day, tap **‹** or **›** beside the title for the day before or after. The new day slides in as the old one slides out, like opening a screen; the buttons stay put. **›** is faded on today, so you can't go past it. Settings can make them skip to the nearest day with a workout instead. (v6 removed swiping between days.)
 - **Progress**: pick an exercise to see its latest value, the change since the first session, a chart and every session. The chart can show the **Best set** (the most reps in one set) or **Total** reps, and weighted exercises can also show **Volume** (reps × lb). Drag across the chart to read any session, and tap a session in the list to open that day.
-- **Settings** (the gear at the top right of a day, from v7): pick the **Blue** or **Drip** (dark purple and pink) theme, which changes the whole app at once; whether ‹ › go to **Every day** or **Workout days** only; and the **Weight step** for the −/+ buttons, from 1 to 25 lb (in ones up to 5, then fives). The choices are remembered.
+- **Settings** (the gear at the top right of a day, from v7): pick one of four themes, which changes the whole app at once: **Blue**, **Dark** (navy, with a brighter blue), **Drip** (dark purple and pink) or **Drip Alt** (Drip on a deeper violet with magenta glows at the edges; the last two from v8); whether ‹ › go to **Every day** or **Workout days** only; and the **Weight step** for the −/+ buttons, from 1 to 25 lb (in ones up to 5, then fives). The choices are remembered.
 - Everything you type is saved as you type it.
 
 ## Differences from the prototype
@@ -70,7 +80,7 @@ With a free Apple account the app stops opening after 7 days, and you need to ru
 
 ## Tests
 
-`WorkoutTrackerTests` has unit tests for number parsing and formatting, the set and day summaries, dates, calendar months and the day ‹ › go to, the seed log, the weight step and exercise order, where ‹ › go with each setting, every store change (and that empty days aren't kept), saving and loading (including logs saved before exercise notes), and the Progress arithmetic, checked against the numbers the prototype shows. `WorkoutTrackerUITests` logs a workout from scratch, edits a set, writes an exercise note, reorders and removes exercises, relaunches to check it was saved, goes to past days from the date picker and History and logs one, steps between days with ‹ › (and checks swiping doesn't), logs squats, changes every setting (the Drip theme, workout days only, a 10 lb step) and checks they're remembered after a relaunch, opens a day from Progress, walks through History and Progress, and attaches a screenshot of each screen.
+`WorkoutTrackerTests` has unit tests for number parsing and formatting, the set and day summaries, dates, calendar months and the day ‹ › go to, the seed log, the weight step, the themes and exercise order, where ‹ › go with each setting, every store change (and that empty days aren't kept), saving and loading (including logs saved before exercise notes), and the Progress arithmetic, checked against the numbers the prototype shows. `WorkoutTrackerUITests` logs a workout from scratch, edits a set, writes an exercise note, reorders and removes exercises, relaunches to check it was saved, goes to past days from the date picker and History and logs one, steps between days with ‹ › (and checks swiping doesn't), logs squats, changes every setting (the Drip theme, workout days only, a 10 lb step) and checks they're remembered after a relaunch, picks Dark and Drip Alt from the grid of themes, opens a day from Progress, walks through History and Progress, and attaches a screenshot of each screen.
 
 Run them with ⌘U in Xcode, or from the terminal:
 
@@ -81,6 +91,6 @@ xcodebuild test -project WorkoutTracker.xcodeproj -scheme WorkoutTracker \
 
 ## Notes
 
-- `design/` is the Claude Design export (v6: v3 added the date picker, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and dropped swiping, v7 Settings, the Drip theme and the new exercise order): open `Workout Tracker.dc.html` in a browser to try the prototype.
+- `design/` is the Claude Design export (v8: v3 added the date picker, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and dropped swiping, v7 Settings, the Drip theme and the new exercise order, v8 the Dark and Drip Alt themes): open `Workout Tracker.dc.html` in a browser to try the prototype.
 - `scripts/make-seed.sh` regenerates the starting log from the prototype. `scripts/make-icon.swift` draws the app icon.
 - Open Sans and Inter are bundled from Google Fonts (SIL Open Font License).

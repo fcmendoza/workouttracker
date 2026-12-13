@@ -110,12 +110,12 @@ extension View {
 
 /// Rows and cards: tinted while pressed, standing in for the design's hover states.
 struct PressableRowStyle: ButtonStyle {
-    var pressed: Color = Theme.rowPressed
+    var pressed: ThemeColor = Theme.rowPressed
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
-            .background(configuration.isPressed ? pressed : .clear)
+            .background(configuration.isPressed ? AnyShapeStyle(pressed) : AnyShapeStyle(.clear))
     }
 }
 
@@ -175,7 +175,8 @@ struct FittedSheet<Content: View>: View {
         content
             // A sheet that's already up doesn't follow the root's colour scheme,
             // so Settings would stay in the old theme after picking a new one.
-            .preferredColorScheme(Theme.colorScheme(for: theme))
+            .environment(\.appTheme, theme)
+            .preferredColorScheme(Palette.of(theme).colorScheme)
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             .frame(maxHeight: .infinity, alignment: .top)

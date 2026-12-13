@@ -333,7 +333,8 @@ struct SettingsSheet: View {
             VStack(spacing: 14) {
                 SheetHeader(title: "Settings", button: "Done") { dismiss() }
                 section("Appearance") {
-                    HStack(spacing: 12) {
+                    // v8's two by two grid.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
                         ForEach(AppTheme.allCases) { item in
                             themeCard(item)
                         }
@@ -399,7 +400,7 @@ struct SettingsSheet: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(item.name) theme")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("theme-\(item.rawValue.lowercased())")
+        .accessibilityIdentifier("theme-\(item.key)")
     }
 
     // MARK: Workout
@@ -501,7 +502,7 @@ private struct ThemePreview: View {
         .padding(.bottom, 8)
         .frame(height: 118)
         .frame(maxWidth: .infinity)
-        .background(palette.screenStyle, in: RoundedRectangle(cornerRadius: 9))
+        .background(ScreenBackground(palette: palette).clipShape(RoundedRectangle(cornerRadius: 9)))
         .accessibilityHidden(true)
     }
 

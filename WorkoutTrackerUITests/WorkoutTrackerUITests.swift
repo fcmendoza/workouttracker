@@ -457,6 +457,60 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertEqual(again.staticTexts["weight-step"].label, "Weight step, 10 pounds")
     }
 
+    /// v8's Dark and Drip Alt, picked from the 2×2 grid of themes.
+    func testNewThemes() {
+        let app = launch()
+        app.buttons["settings-button"].tap()
+        let cards = ["blue", "dark", "drip", "drip-alt"].map { app.buttons["theme-\($0)"] }
+        XCTAssertTrue(cards[0].waitForExistence(timeout: 3))
+        XCTAssertTrue(cards.allSatisfy(\.exists))
+        XCTAssertEqual(cards[1].label, "Dark theme")
+        XCTAssertEqual(cards[3].label, "Drip Alt theme")
+        // Two by two: Blue and Dark side by side, Drip and Drip Alt below them.
+        XCTAssertEqual(cards[0].frame.minY, cards[1].frame.minY, accuracy: 1)
+        XCTAssertLessThan(cards[0].frame.maxX, cards[1].frame.minX)
+        XCTAssertGreaterThan(cards[2].frame.minY, cards[0].frame.maxY)
+        XCTAssertEqual(cards[2].frame.minX, cards[0].frame.minX, accuracy: 1)
+
+        for (index, name) in [(1, "dark"), (3, "drip-alt")] {
+            if !app.buttons["sheet-cancel"].exists { app.buttons["settings-button"].tap() }
+            let card = cards[index]
+            XCTAssertTrue(card.waitForExistence(timeout: 3))
+            card.tap()
+            XCTAssertTrue(card.isSelected)
+            XCTAssertEqual(cards.filter(\.isSelected).count, 1)
+            sleep(1)
+            screenshot("settings-\(name)")
+            app.buttons["sheet-cancel"].tap()
+
+            app.buttons["previous-day"].tap()
+            XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+            sleep(1)
+            screenshot("day-\(name)")
+            app.buttons["entry-pullups"].tap()
+            XCTAssertTrue(app.textFields["draft-reps"].waitForExistence(timeout: 3))
+            screenshot("exercise-\(name)")
+            app.tabBars.buttons["Progress"].tap()
+            XCTAssertTrue(app.staticTexts["latest-value"].waitForExistence(timeout: 3))
+            screenshot("progress-\(name)")
+            app.tabBars.buttons["History"].tap()
+            XCTAssertTrue(app.buttons["log-past-workout"].waitForExistence(timeout: 3))
+            screenshot("history-\(name)")
+            // Back to Today's first screen.
+            app.tabBars.buttons["Today"].tap()
+            app.tabBars.buttons["Today"].tap()
+            XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 3))
+            app.buttons["settings-button"].tap()
+        }
+
+        // Remembered after a relaunch.
+        app.terminate()
+        let again = launch(reset: false)
+        again.buttons["settings-button"].tap()
+        XCTAssertTrue(again.buttons["theme-drip-alt"].waitForExistence(timeout: 3))
+        XCTAssertTrue(again.buttons["theme-drip-alt"].isSelected)
+    }
+
     func testProgress() {
         let app = launch()
         app.tabBars.buttons["Progress"].tap()

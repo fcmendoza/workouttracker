@@ -24,7 +24,7 @@ struct ExerciseView: View {
                 .font(.sans(14))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.screen)
+                .screenBackground()
                 .hiddenNavigationTitle("")
         }
     }
@@ -66,7 +66,7 @@ struct ExerciseView: View {
                 }
             }
         }
-        .background(Theme.screen)
+        .screenBackground()
         .hiddenNavigationTitle(exercise.name)
         .keyboardDoneButton { focus = nil }
         .sheet(item: $editingSet) { target in

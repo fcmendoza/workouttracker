@@ -41,7 +41,7 @@ struct ProgressScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.screen)
+        .screenBackground()
         .hiddenNavigationTitle("Progress")
     }
 

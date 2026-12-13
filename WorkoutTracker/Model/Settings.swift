@@ -10,14 +10,20 @@ enum SettingsKey {
     static let all = [theme, dayStep, weightStep]
 }
 
-/// The app's look. Blue is the original light palette; Drip is v7's dark purple
-/// and pink one.
+/// The app's look. Blue is the original light palette, Dark its navy
+/// counterpart (v8), Drip v7's dark purple and pink one, and Drip Alt Drip on a
+/// glowing violet background (v8). The raw values are the prototype's names,
+/// which is what's stored.
 enum AppTheme: String, CaseIterable, Identifiable {
     case blue = "Blue"
+    case dark = "Dark"
     case drip = "Drip"
+    case dripAlt = "Drip Alt"
 
     var id: String { rawValue }
     var name: String { rawValue }
+    /// For accessibility identifiers: "drip-alt".
+    var key: String { rawValue.lowercased().replacingOccurrences(of: " ", with: "-") }
 }
 
 /// Where ‹ › go: the day before or after, or the nearest day with a workout.

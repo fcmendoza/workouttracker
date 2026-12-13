@@ -45,7 +45,7 @@ struct HistoryView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.screen)
+        .screenBackground()
         .hiddenNavigationTitle("History")
         .sheet(isPresented: $pickingDate) {
             DatePickerSheet(title: "Log past workout", selected: nil, startingAt: store.today) { picked in
