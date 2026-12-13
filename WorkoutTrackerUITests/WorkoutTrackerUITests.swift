@@ -263,27 +263,64 @@ final class WorkoutTrackerUITests: XCTestCase {
         screenshot("history-past-day")
     }
 
-    func testSwipingDoesNotChangeDay() {
+    func testSwipingChangesDay() {
         let app = launch()
         XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 5))
-        // v6 dropped swiping; only ‹ › change the day.
+        // Swiping does what ‹ › do: right for the day before.
         app.staticTexts["No exercises yet"].swipeRight()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["jump-today"].exists)
+        screenshot("day-swiped")
+
+        // A swipe that starts on a card changes the day without opening it.
+        app.buttons["entry-pullups"].swipeLeft()
+        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["jump-today"].exists)
+        XCTAssertFalse(app.textFields["draft-reps"].exists, "the card didn't open")
+        app.buttons["add-exercise"].swipeRight()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["add-option-squats"].exists, "the sheet didn't open")
+        app.buttons["next-day"].tap()
+        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+
+        // There's no day after today.
+        app.staticTexts["No exercises yet"].swipeLeft()
         sleep(1)
-        XCTAssertFalse(app.staticTexts["Sunday"].exists)
+        XCTAssertTrue(app.staticTexts["No exercises yet"].exists)
         XCTAssertFalse(app.buttons["jump-today"].exists)
 
-        // "‹ Today" comes back from any day, and so does tapping the tab.
+        // Scrolling up and down doesn't change the day.
         app.buttons["previous-day"].tap()
-        XCTAssertTrue(app.buttons["jump-today"].waitForExistence(timeout: 3))
-        app.staticTexts["day-total"].swipeLeft()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.55))
+        low.press(forDuration: 0.05, thenDragTo: high)
+        high.press(forDuration: 0.05, thenDragTo: low)
         sleep(1)
         XCTAssertTrue(app.staticTexts["Sunday"].exists)
+
+        // "‹ Today" comes back from any day, and so does tapping the tab.
         app.buttons["jump-today"].tap()
         XCTAssertFalse(app.buttons["jump-today"].waitForExistence(timeout: 1))
         app.buttons["previous-day"].tap()
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Today"].tap()
         XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+
+        // On a day opened from History, a swipe from the left edge goes back
+        // to History rather than to the day before.
+        app.tabBars.buttons["History"].tap()
+        app.buttons["history-2026-11-29"].tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        app.buttons["entry-deltoid"].swipeRight()
+        XCTAssertTrue(app.staticTexts["Saturday"].waitForExistence(timeout: 3))
+        app.staticTexts["No exercises yet"].swipeLeft()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        XCTAssertTrue(app.buttons["log-past-workout"].waitForExistence(timeout: 3))
+        app.buttons["history-2026-11-29"].tap()
+        XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3), "the back swipe didn't change the day")
     }
 
     func testSquats() {

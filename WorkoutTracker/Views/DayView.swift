@@ -21,6 +21,10 @@ struct DayView: View {
 
     /// The edge the next day slides in from: trailing for ›, leading for ‹.
     @State private var stepEdge = Edge.trailing
+    /// When a finger last moved sideways, so the card or button it lifts off
+    /// doesn't also take it as a tap. A box, so updating it doesn't redraw.
+    @State private var lastSwipe = SwipeClock()
+    private var swiping: Bool { Date.now.timeIntervalSince(lastSwipe.time) < 0.3 }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var date: String { shown ?? home }
@@ -38,6 +42,8 @@ struct DayView: View {
                     .transition(stepTransition)
             }
         }
+        .contentShape(Rectangle())
+        .simultaneousGesture(daySwipe)
         .screenBackground()
         .hiddenNavigationTitle(isToday ? "Today" : DayKey.short(date))
         .toolbar {
@@ -106,7 +112,7 @@ struct DayView: View {
                         editing: editing,
                         isFirst: index == 0,
                         isLast: index == day.entries.count - 1,
-                        open: { path.append(.exercise(day: date, entry: entry.id)) },
+                        open: { if !swiping { path.append(.exercise(day: date, entry: entry.id)) } },
                         remove: { remove(entry, from: day) },
                         move: { offset in
                             withAnimation(.snappy) { store.moveEntry(entry.id, by: offset, on: date) }
@@ -173,6 +179,7 @@ struct DayView: View {
     /// The date under the title opens the date picker.
     private func dateButton(_ text: String) -> some View {
         Button {
+            guard !swiping else { return }
             editing = false
             noteFocused = false
             pickingDate = true
@@ -220,6 +227,25 @@ struct DayView: View {
         }
     }
 
+    /// A sideways swipe does what ‹ › do: right for the day before, left for
+    /// the day after.
+    private var daySwipe: some Gesture {
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
+            .onChanged { value in
+                if isSideways(value) { lastSwipe.time = .now }
+            }
+            .onEnded { value in
+                let dx = value.translation.width
+                guard isSideways(value), abs(dx) > 50 || abs(value.predictedEndTranslation.width) > 150 else { return }
+                step(by: dx < 0 ? 1 : -1)
+            }
+    }
+
+    private func isSideways(_ value: DragGesture.Value) -> Bool {
+        // A day pushed from History or Progress leaves its left edge to the back swipe.
+        (isTodayRoot || value.startLocation.x > 24) && abs(value.translation.width) > abs(value.translation.height) * 1.5
+    }
+
     private var stepTransition: AnyTransition {
         reduceMotion ? .opacity : .push(from: stepEdge)
     }
@@ -241,6 +267,7 @@ struct DayView: View {
 
     private var addButton: some View {
         Button {
+            guard !swiping else { return }
             editing = false
             addingExercise = true
         } label: {
@@ -378,6 +405,10 @@ private struct EntryRow: View {
         .opacity(disabled ? 0.4 : 1)
         .accessibilityLabel("\(label): \(entry.exercise.name)")
     }
+}
+
+private final class SwipeClock {
+    var time = Date.distantPast
 }
 
 private struct DashedButtonStyle: ButtonStyle {
