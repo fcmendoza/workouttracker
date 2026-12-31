@@ -4,7 +4,7 @@ import XCTest
 /// Export them with `xcrun xcresulttool export attachments` (see ../CLAUDE.md).
 ///
 /// Every test starts from the seed log with Today pinned to Mon 11/30/2026,
-/// the day after the last seeded workout, as in the prototype.
+/// as in the prototype. From v10 the seed has Hip Thrust on that day.
 final class WorkoutTrackerUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -42,9 +42,10 @@ final class WorkoutTrackerUITests: XCTestCase {
 
     func testLoggingToday() {
         let app = launch()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["edit-button"].exists)
-        screenshot("today-empty")
+        XCTAssertTrue(app.buttons["entry-hipthrust"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["entry-hipthrust"].label.contains("15×50 · 15×70 · 15×90"), app.buttons["entry-hipthrust"].label)
+        XCTAssertEqual(app.staticTexts["day-total"].label, "1 exercise · 3 sets · 45 reps")
+        screenshot("today")
 
         app.buttons["add-exercise"].tap()
         let pullups = app.buttons["add-option-pullups"]
@@ -120,7 +121,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.buttons["log-set"].tap()
         XCTAssertTrue(app.buttons["set-1"].waitForExistence(timeout: 3))
         app.navigationBars.buttons["Today"].tap()
-        XCTAssertEqual(app.staticTexts["day-total"].label, "2 exercises · 4 sets · 28.5 reps")
+        XCTAssertEqual(app.staticTexts["day-total"].label, "3 exercises · 7 sets · 73.5 reps")
         screenshot("today-logged")
 
         app.buttons["edit-button"].tap()
@@ -137,7 +138,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.terminate()
         let relaunched = launch(reset: false)
         XCTAssertTrue(relaunched.buttons["entry-pullups"].waitForExistence(timeout: 5))
-        XCTAssertEqual(relaunched.staticTexts["day-total"].label, "1 exercise · 3 sets · 16.5 reps")
+        XCTAssertEqual(relaunched.staticTexts["day-total"].label, "2 exercises · 6 sets · 61.5 reps")
     }
 
     func testHistory() {
@@ -246,9 +247,10 @@ final class WorkoutTrackerUITests: XCTestCase {
         sleep(1)
         screenshot("past-day-in-today-tab")
 
-        // Back to Today, which is still empty; the October day is in History.
+        // Back to Today, which still has only Hip Thrust; the October day is in History.
         app.buttons["jump-today"].tap()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["entry-hipthrust"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["entry-pullups"].exists)
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.buttons["history-2026-10-28"].waitForExistence(timeout: 3))
 
@@ -265,28 +267,30 @@ final class WorkoutTrackerUITests: XCTestCase {
 
     func testSwipingChangesDay() {
         let app = launch()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 5))
-        // Swiping does what ‹ › do: right for the day before.
-        app.staticTexts["No exercises yet"].swipeRight()
+        let todayCard = app.buttons["entry-hipthrust"]
+        XCTAssertTrue(todayCard.waitForExistence(timeout: 5))
+        // Swiping does what ‹ › do: right for the day before. One that starts
+        // on a card changes the day without opening it.
+        todayCard.swipeRight()
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["jump-today"].exists)
+        XCTAssertFalse(app.textFields["draft-reps"].exists, "the card didn't open")
         screenshot("day-swiped")
 
-        // A swipe that starts on a card changes the day without opening it.
         app.buttons["entry-pullups"].swipeLeft()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertTrue(todayCard.waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["jump-today"].exists)
         XCTAssertFalse(app.textFields["draft-reps"].exists, "the card didn't open")
         app.buttons["add-exercise"].swipeRight()
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["add-option-squats"].exists, "the sheet didn't open")
         app.buttons["next-day"].tap()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertTrue(todayCard.waitForExistence(timeout: 3))
 
         // There's no day after today.
-        app.staticTexts["No exercises yet"].swipeLeft()
+        todayCard.swipeLeft()
         sleep(1)
-        XCTAssertTrue(app.staticTexts["No exercises yet"].exists)
+        XCTAssertTrue(todayCard.exists)
         XCTAssertFalse(app.buttons["jump-today"].exists)
 
         // Scrolling up and down doesn't change the day.
@@ -305,7 +309,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.buttons["previous-day"].tap()
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Today"].tap()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertTrue(todayCard.waitForExistence(timeout: 3))
 
         // On a day opened from History, a swipe from the left edge goes back
         // to History rather than to the day before.
@@ -331,6 +335,10 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertTrue(squats.label.contains("Barbell Squats"), squats.label)
         XCTAssertTrue(squats.label.contains("Barbell"), squats.label)
         XCTAssertTrue(app.buttons["add-option-crunch"].exists, "the whole catalog is listed")
+        let thrust = app.buttons["add-option-hipthrust"]
+        XCTAssertTrue(thrust.label.contains("Hip Thrust"), thrust.label)
+        XCTAssertTrue(thrust.label.contains("Already in this workout"), thrust.label)
+        XCTAssertLessThan(thrust.frame.minY, app.buttons["add-option-crunch"].frame.minY, "just before the crunch")
         sleep(1)
         screenshot("add-exercise-sheet-squats")
 
@@ -385,7 +393,7 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sunday"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["remove-pullups"].exists)
         next.tap()
-        XCTAssertTrue(app.staticTexts["No exercises yet"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["entry-hipthrust"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["jump-today"].exists)
         XCTAssertFalse(next.isEnabled)
 
@@ -570,5 +578,23 @@ final class WorkoutTrackerUITests: XCTestCase {
         dips.tap()
         XCTAssertEqual(latest.label, "10 reps")
         XCTAssertTrue(app.buttons["metric-best"].isSelected)
+
+        // v10: Hip Thrust, logged once on 11/30, and the crunch's chip is "HA Crunch".
+        let thrust = app.buttons["chip-hipthrust"]
+        // The last chips are off screen, so scroll the row first.
+        dips.swipeLeft()
+        sleep(1)
+        XCTAssertEqual(thrust.label, "Hip thrust")
+        XCTAssertEqual(app.buttons["chip-crunch"].label, "HA Crunch")
+        thrust.tap()
+        XCTAssertTrue(app.buttons["metric-volume"].isSelected, "Volume, picked for hip abduction, comes back")
+        XCTAssertEqual(latest.label, "3150 lb")
+        XCTAssertEqual(app.staticTexts["delta"].label, "First session")
+        app.buttons["metric-best"].tap()
+        XCTAssertEqual(latest.label, "15 reps")
+        app.buttons["metric-volume"].tap()
+        XCTAssertTrue(app.buttons["session-2026-11-30"].exists)
+        sleep(1)
+        screenshot("progress-hip-thrust")
     }
 }

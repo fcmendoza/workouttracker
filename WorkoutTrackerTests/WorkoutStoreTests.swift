@@ -11,13 +11,17 @@ final class WorkoutStoreTests: XCTestCase {
 
     func testSeedMatchesThePrototypeLog() {
         let days = SeedData.days()
-        XCTAssertEqual(days.count, 22)
-        XCTAssertEqual(days.first?.date, "2026-11-29")
+        XCTAssertEqual(days.count, 23)
+        XCTAssertEqual(days.first?.date, "2026-11-30")
         XCTAssertEqual(days.last?.date, "2026-09-22")
-        XCTAssertEqual(days.reduce(0) { $0 + $1.entries.count }, 40)
-        XCTAssertEqual(days.reduce(0) { $0 + $1.setCount }, 105)
+        XCTAssertEqual(days.reduce(0) { $0 + $1.entries.count }, 41)
+        XCTAssertEqual(days.reduce(0) { $0 + $1.setCount }, 108)
 
-        let nov29 = days[0]
+        // v10 starts Mon 11/30 with Hip Thrust.
+        XCTAssertEqual(days[0].entries.map(\.exercise), [.hipthrust])
+        XCTAssertEqual(Summary.entry(days[0].entries[0]), "15×50 · 15×70 · 15×90")
+
+        let nov29 = days[1]
         XCTAssertEqual(nov29.entries.map(\.exercise), [.pullups, .deltoid, .crunch], "entries in catalog order")
         XCTAssertEqual(Summary.entry(nov29.entries[2]), "22×40 · 22×45 · 20×45")
         XCTAssertEqual(nov29.entries[2].sets[1].note, "Dropped to 40 lb mid-set")
@@ -99,10 +103,11 @@ final class WorkoutStoreTests: XCTestCase {
         store.setNote("Seat on 4", forEntry: id, on: today)
 
         let loaded = try XCTUnwrap(WorkoutStore.load(url))
-        XCTAssertEqual(loaded.count, 23)
+        XCTAssertEqual(loaded.count, 23, "today was already in the seed")
         XCTAssertEqual(loaded.first?.note, "Good energy")
-        XCTAssertEqual(loaded.first?.entries.first?.note, "Seat on 4")
-        XCTAssertEqual(loaded.first?.entries.first?.sets.first?.id, store.day(today).entries[0].sets[0].id)
+        let dips = try XCTUnwrap(loaded.first?.entries.first { $0.id == id })
+        XCTAssertEqual(dips.note, "Seat on 4")
+        XCTAssertEqual(dips.sets.first?.id, store.entry(id, on: today)?.sets.first?.id)
     }
 
     /// A log saved before exercise notes existed (as on the phone) still loads.

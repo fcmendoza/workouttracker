@@ -346,7 +346,7 @@
 
   <div style="max-width:320px;flex:1 1 260px;padding-top:24px;display:flex;flex-direction:column;gap:14px;font:400 13px/1.55 'Open Sans';color:var(--mu)">
     <div style="font:700 18px 'Open Sans';color:var(--tx)">Workout log prototype</div>
-    <div>Seeded with your full log, 9/22 to 11/29/2026. Today (Mon 11/30) starts empty; past days are in History.</div>
+    <div>Seeded with your full log, 9/22 to 11/29/2026. Today (Mon 11/30) starts with Hip Thrust (3 sets); past days are in History.</div>
     <div style="display:flex;flex-direction:column;gap:6px">
       <div style="font:600 12px 'Open Sans';color:var(--tx);text-transform:uppercase;letter-spacing:.4px">Assumptions</div>
       <div>Reps accept decimals (6.3), kept as you log them.</div>
@@ -372,10 +372,11 @@ const EX = {
   triceps: { name: 'Triceps', short: 'Triceps', tag: 'Cable machine', lb: '10' },
   shrugs: { name: 'Shrugs', short: 'Shrugs', tag: 'Plates', lb: '35' },
   hipabd: { name: 'Hip Abduction', short: 'Hip abduction', tag: 'Machine', lb: '100' },
-  crunch: { name: 'Hip Abduction Crunch', short: 'Crunch', tag: 'Machine', lb: '40' },
-  squats: { name: 'Barbell Squats', short: 'Squats', tag: 'Barbell', lb: '115', reps: '8' }
+  crunch: { name: 'Hip Abduction Crunch', short: 'HA Crunch', tag: 'Machine', lb: '40' },
+  squats: { name: 'Barbell Squats', short: 'Squats', tag: 'Barbell', lb: '115', reps: '8' },
+  hipthrust: { name: 'Hip Thrust', short: 'Hip thrust', tag: 'Machine', lb: '50' }
 };
-const ORDER = ['pullups', 'squats', 'hipabd', 'dips', 'lateral', 'deltoid', 'triceps', 'shrugs', 'crunch'];
+const ORDER = ['pullups', 'squats', 'hipabd', 'dips', 'lateral', 'deltoid', 'triceps', 'shrugs', 'hipthrust', 'crunch'];
 const XS = 'Extra set after 1 hour';
 const LOG = {
   pullups: [['10-25', [6.5, 5, 4.5]], ['10-30', [6.3, 5, 5]], ['11-06', [5.8, 4, 2]], ['11-13', [6, 4, 2, 4]], ['11-20', [5.4, 5.3, 4.4, [2.5, '', XS]]], ['11-24', [6.1, 5.3, 4.1, [3.7, '', XS]]], ['11-29', [6, 6, 5]]],
@@ -391,7 +392,8 @@ const LOG = {
     ['11-06', [[20, 100], [24, 135], [16, 135]]], ['11-10', [[25, 100], [24, 135], [16, 135]]], ['11-17', [[27, 125], [20, 135, 'With help']]],
     ['11-24', [[30, 115], [26, 125, 'With help']]], ['11-27', [[30, 120], [30, 125, 'With less help']]]
   ],
-  crunch: [['11-29', [[22, 40], [22, 45, 'Dropped to 40 lb mid-set'], [20, 45, 'Dropped to 40 lb mid-set, with help']]]]
+  crunch: [['11-29', [[22, 40], [22, 45, 'Dropped to 40 lb mid-set'], [20, 45, 'Dropped to 40 lb mid-set, with help']]]],
+  hipthrust: [['11-30', [[15, 50], [15, 70], [15, 90]]]]
 };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

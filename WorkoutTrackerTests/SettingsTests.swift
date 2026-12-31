@@ -66,13 +66,22 @@ final class SettingsTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: SettingsKey.theme))
     }
 
-    /// v7's `ORDER`, and its new name for the lateral raise.
+    /// The prototype's `ORDER` (v10 added Hip Thrust before the crunch), v7's
+    /// new name for the lateral raise and v10's for the crunch's chip.
     func testExerciseOrderAndNames() {
         XCTAssertEqual(
             Exercise.allCases.map(\.rawValue),
-            ["pullups", "squats", "hipabd", "dips", "lateral", "deltoid", "triceps", "shrugs", "crunch"]
+            ["pullups", "squats", "hipabd", "dips", "lateral", "deltoid", "triceps", "shrugs", "hipthrust", "crunch"]
         )
         XCTAssertEqual(Exercise.lateral.name, "Lateral Raise")
         XCTAssertEqual(Exercise.lateral.shortName, "Lateral raise")
+        XCTAssertEqual(Exercise.crunch.name, "Hip Abduction Crunch")
+        XCTAssertEqual(Exercise.crunch.shortName, "HA Crunch")
+        XCTAssertEqual(Exercise.hipthrust.name, "Hip Thrust")
+        XCTAssertEqual(Exercise.hipthrust.shortName, "Hip thrust")
+        XCTAssertEqual(Exercise.hipthrust.tag, "Machine")
+        XCTAssertFalse(Exercise.hipthrust.isBodyweight)
+        XCTAssertEqual(Exercise.hipthrust.defaultReps, "15")
+        XCTAssertEqual(Exercise.hipthrust.defaultWeight, "50")
     }
 }

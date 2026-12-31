@@ -3,7 +3,7 @@ import Foundation
 /// The fixed exercise catalog. `allCases` is the order the add sheet and the
 /// Progress chips list them in.
 enum Exercise: String, Codable, CaseIterable, Identifiable {
-    case pullups, squats, hipabd, dips, lateral, deltoid, triceps, shrugs, crunch
+    case pullups, squats, hipabd, dips, lateral, deltoid, triceps, shrugs, hipthrust, crunch
 
     var id: String { rawValue }
 
@@ -17,6 +17,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .triceps: "Triceps"
         case .shrugs: "Shrugs"
         case .hipabd: "Hip Abduction"
+        case .hipthrust: "Hip Thrust"
         case .crunch: "Hip Abduction Crunch"
         }
     }
@@ -32,7 +33,8 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .triceps: "Triceps"
         case .shrugs: "Shrugs"
         case .hipabd: "Hip abduction"
-        case .crunch: "Crunch"
+        case .hipthrust: "Hip thrust"
+        case .crunch: "HA Crunch"
         }
     }
 
@@ -40,7 +42,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .pullups, .dips: "Bodyweight"
         case .lateral, .triceps: "Cable machine"
-        case .deltoid, .hipabd, .crunch: "Machine"
+        case .deltoid, .hipabd, .hipthrust, .crunch: "Machine"
         case .shrugs: "Plates"
         case .squats: "Barbell"
         }
@@ -67,6 +69,7 @@ enum Exercise: String, Codable, CaseIterable, Identifiable {
         case .triceps: "10"
         case .shrugs: "35"
         case .hipabd: "100"
+        case .hipthrust: "50"
         case .crunch: "40"
         case .squats: "115"
         }
