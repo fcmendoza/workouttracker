@@ -109,8 +109,8 @@ struct ExerciseView: View {
     private func lastSessionBanner(_ last: (date: String, entry: Entry)) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             lastSessionSummary(last)
-            if !last.entry.note.isEmpty {
-                Text("Last note: \u{201C}\(last.entry.note)\u{201D}")
+            if !last.entry.quotedNote.isEmpty {
+                Text("Last note: \u{201C}\(last.entry.quotedNote)\u{201D}")
                     .font(.sans(12, .italic))
                     .lineSpacing(2)
                     .foregroundStyle(Theme.muted)

@@ -39,6 +39,8 @@ It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.h
   </tr>
 </table>
 
+For a walkthrough of every screen, see the [user manual](docs/manual.md).
+
 ## Features
 
 - **Today**: add exercises from the list of ten (v6 added Barbell Squats; v7 moved Hip Abduction up to third and renamed Lateral Dumbbell Raise to Lateral Raise; v10 added Hip Thrust, just before Hip Abduction Crunch). Each one shows when it was last done and what you did. One that's already in the workout gets a check, and picking it again opens it. A pill at the top of the list adds up the exercises, sets and reps. **Edit** lets you remove exercises or move them up and down. There's a notes box for the day.
@@ -81,7 +83,7 @@ With a free Apple account the app stops opening after 7 days, and you need to ru
 
 ## Tests
 
-`WorkoutTrackerTests` has unit tests for number parsing and formatting, the set and day summaries, dates, calendar months and the day ‹ › go to, the seed log, the weight step, the themes (and that a saved Drip Alt becomes Ember), exercise order and names, where ‹ › go with each setting, every store change (and that empty days aren't kept), saving and loading (including logs saved before exercise notes), and the Progress arithmetic, checked against the numbers the prototype shows. `WorkoutTrackerUITests` logs a workout from scratch, edits a set, writes an exercise note, reorders and removes exercises, relaunches to check it was saved, goes to past days from the date picker and History and logs one, steps between days with ‹ › and by swiping (on a card too, without opening it, and with the left-edge back swipe still going back), logs squats, changes every setting (the Drip theme, workout days only, a 10 lb step) and checks they're remembered after a relaunch, picks Dark and Ember from the grid of themes, opens a day from Progress, walks through History and Progress (including Hip Thrust and the HA Crunch chip), and attaches a screenshot of each screen.
+`WorkoutTrackerTests` has unit tests for number parsing and formatting, the set and day summaries, dates, calendar months and the day ‹ › go to, the seed log, the weight step, the themes (and that a saved Drip Alt becomes Ember), exercise order and names, where ‹ › go with each setting, every store change (and that empty days aren't kept), saving and loading (including logs saved before exercise notes), importing an exported log, and the Progress arithmetic, checked against the numbers the prototype shows. `WorkoutTrackerUITests` logs a workout from scratch, edits a set, writes an exercise note, reorders and removes exercises, relaunches to check it was saved, goes to past days from the date picker and History and logs one, steps between days with ‹ › and by swiping (on a card too, without opening it, and with the left-edge back swipe still going back), logs squats, changes every setting (the Drip theme, workout days only, a 10 lb step) and checks they're remembered after a relaunch, picks Dark and Ember from the grid of themes, opens a day from Progress, walks through History and Progress (including Hip Thrust and the HA Crunch chip), and attaches a screenshot of each screen. Its `ManualScreenshots` test, which takes the manual's pictures, is skipped unless it's given a log (see Notes).
 
 Run them with ⌘U in Xcode, or from the terminal:
 
@@ -93,5 +95,6 @@ xcodebuild test -project WorkoutTracker.xcodeproj -scheme WorkoutTracker \
 ## Notes
 
 - `design/` is the Claude Design export (v10: v3 added the date picker, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and dropped swiping, v7 Settings, the Drip theme and the new exercise order, v8 the Dark and Drip Alt themes, v9 Ember in place of Drip Alt, v10 Hip Thrust, with a workout on 11/30, and the HA Crunch chip): open `Workout Tracker.dc.html` in a browser to try the prototype.
+- `docs/manual.md` is the user manual. Its pictures in `docs/images` were taken from my own sets, with generic notes in place of mine, by `sh scripts/manual-screenshots.sh <workouts.json>`, which draws the iPhone frame round them with `scripts/frame-screenshot.swift`. The log itself isn't in the repo.
 - `scripts/make-seed.sh` regenerates the starting log from the prototype. `scripts/make-icon.swift` draws the app icon.
 - Open Sans and Inter are bundled from Google Fonts (SIL Open Font License).

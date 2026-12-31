@@ -143,6 +143,28 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(files[0].hasPrefix("workouts-unreadable-"), files[0])
     }
 
+    /// An export (the saved file wrapped with extra keys) can be imported, and
+    /// a bad one is left where it is.
+    func testImportReadsAnExportAndLeavesBadFilesAlone() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let export = dir.appending(path: "export.json")
+        try Data("""
+        {"exportedAt": "2026-12-31", "settings": {"theme": "Dark"}, "version": 1, "days": [
+          {"date": "2026-12-29", "note": "", "entries": [{"id": "e1", "exercise": "dips", "note": "",
+           "sets": [{"id": "6F1C2D1E-1111-4222-8333-944455556666", "reps": "10", "lb": "", "note": ""}]}]}]}
+        """.utf8).write(to: export)
+        let days = try XCTUnwrap(WorkoutStore.read(export))
+        XCTAssertEqual(days.map(\.date), ["2026-12-29"])
+        XCTAssertEqual(days.first?.entries.first?.exercise, .dips)
+
+        let bad = dir.appending(path: "bad.json")
+        try Data("not json".utf8).write(to: bad)
+        XCTAssertNil(WorkoutStore.read(bad))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path()).sorted(), ["bad.json", "export.json"])
+    }
+
     func testDayButtonsEveryDayOrWorkoutDaysOnly() {
         let store = seeded()
         XCTAssertEqual(store.neighbor(of: "2026-11-29", by: -1, step: .everyDay), "2026-11-28")

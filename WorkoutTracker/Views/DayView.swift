@@ -362,9 +362,9 @@ private struct EntryRow: View {
                         Text(entry.sets.isEmpty ? "Tap to log sets" : Summary.counts(sets: entry.sets.count, reps: entry.totalReps))
                             .font(.sans(12))
                             .foregroundStyle(Theme.muted)
-                        if !entry.note.isEmpty {
+                        if !entry.quotedNote.isEmpty {
                             // One line, like the prototype's; the whole note is on the exercise.
-                            Text("\u{201C}\(entry.note)\u{201D}")
+                            Text("\u{201C}\(entry.quotedNote)\u{201D}")
                                 .font(.sans(12, .italic))
                                 .foregroundStyle(Theme.muted)
                                 .lineLimit(1)

@@ -26,6 +26,8 @@ final class WorkoutStore {
     ///
     /// UI tests set `WORKOUTTRACKER_TODAY` to pin the date, and
     /// `WORKOUTTRACKER_RESET=1` to start again from the seed (and default settings).
+    /// `WORKOUTTRACKER_IMPORT` names a log file to start from in place of the
+    /// seed: the manual's screenshots use a copy of the log from the phone.
     static func live(environment: [String: String] = ProcessInfo.processInfo.environment) -> WorkoutStore {
         let url = URL.applicationSupportDirectory.appending(path: "workouts.json")
         if environment["WORKOUTTRACKER_RESET"] == "1" {
@@ -33,8 +35,9 @@ final class WorkoutStore {
             for key in SettingsKey.all { UserDefaults.standard.removeObject(forKey: key) }
         }
         let pinned = environment["WORKOUTTRACKER_TODAY"]
+        let imported = environment["WORKOUTTRACKER_IMPORT"].flatMap { read(URL(fileURLWithPath: $0)) }
         return WorkoutStore(
-            days: load(url) ?? SeedData.days(),
+            days: imported ?? load(url) ?? SeedData.days(),
             today: pinned ?? DayKey.key(for: Date()),
             fileURL: url,
             fixedToday: pinned != nil
@@ -179,6 +182,18 @@ final class WorkoutStore {
             let aside = url.deletingLastPathComponent().appending(path: "workouts-unreadable-\(stamp).json")
             try? FileManager.default.moveItem(at: url, to: aside)
             print("WorkoutStore: couldn't read \(url.lastPathComponent), moved it to \(aside.lastPathComponent): \(error)")
+            return nil
+        }
+    }
+
+    /// The days in a log file the app doesn't own, which is left as it is.
+    /// Anything decodable as a `WorkoutLog` works, so an export that wraps
+    /// the saved file with extra keys can be read too.
+    static func read(_ url: URL) -> [WorkoutDay]? {
+        do {
+            return try JSONDecoder().decode(WorkoutLog.self, from: Data(contentsOf: url)).days
+        } catch {
+            print("WorkoutStore: couldn't import \(url.path): \(error)")
             return nil
         }
     }

@@ -37,6 +37,10 @@ struct Entry: Codable, Hashable, Identifiable {
     /// Form cues, machine settings, how it felt (design v5).
     var note: String
 
+    /// The note as it's quoted on the day's card and in the next session's
+    /// banner, without the spaces and blank lines typed after it.
+    var quotedNote: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     init(id: String, exercise: Exercise, sets: [WorkoutSet], note: String = "") {
         self.id = id
         self.exercise = exercise
