@@ -90,17 +90,27 @@ struct HistoryView: View {
             .frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(day.entries) { entry in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(entry.exercise.name)
-                            .font(.sans(14, .semibold))
-                            .foregroundStyle(Theme.ink)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        Text(Summary.entry(entry))
-                            .font(.numeric(13, .medium))
-                            .foregroundStyle(Theme.muted)
-                            .lineLimit(1)
-                            .fixedSize()
+                    let name = Text(entry.exercise.name)
+                        .font(.sans(14, .semibold))
+                        .foregroundStyle(Theme.ink)
+                    let summary = Text(Summary.entry(entry))
+                        .font(.numeric(13, .medium))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                        .fixedSize()
+                    // The name and sets on one line when they fit; otherwise the
+                    // sets drop to the next line, so a long name ("Hip Abduction
+                    // Crunch") isn't squeezed into a column and broken mid-word.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            name.lineLimit(1).fixedSize()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            summary
+                        }
+                        VStack(alignment: .leading, spacing: 1) {
+                            name.multilineTextAlignment(.leading)
+                            summary.frame(maxWidth: .infinity, alignment: .trailing)
+                        }
                     }
                 }
             }

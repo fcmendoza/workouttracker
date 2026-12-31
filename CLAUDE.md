@@ -73,6 +73,8 @@ The set-row remove button keeps Blue's red and white in every theme, as the prot
 
 **Entries have a `note`** (v5's exercise notes), decoded with `decodeIfPresent`, because logs saved before v5 (the one on the phone) have no such key; `testAFileWithoutExerciseNotesLoads` pins that. Don't add a required field to the file format. The note is edited at the bottom of `ExerciseView`'s scroll view (`DraftField.note`). While it's focused the composer is removed from the `safeAreaInset`, and the view scrolls the box above the keyboard. The day card shows it on one line in quotes (`Entry.quotedNote`, trimmed of trailing spaces and blank lines); the last-session banner shows the last session's note as "Last note: “…”" (`last-note`).
 
+**History rows put an exercise's name and sets on one line when they fit** (`ViewThatFits`); otherwise the sets drop to the next line, right-aligned. The sets never wrap, so with both on one line a long name ("Hip Abduction Crunch" beside four sets) was squeezed and broken mid-word. Don't put a `Spacer` in the one-line `HStack`: it adds a second 8 pt gap, and names that just fit dropped their sets.
+
 **An `accessibilityIdentifier` on a container overrides its children's.** The Progress session list had one, and every row reported it; keep identifiers on the rows.
 
 **The decimal pad has no return key**, so screens with number fields add a keyboard toolbar **Done** (`keyboardDoneButton`). This works inside sheets too (checked by the UI test).
