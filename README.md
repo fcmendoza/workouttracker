@@ -6,10 +6,10 @@ It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.h
 
 <table>
   <tr>
-    <td align="center"><img src="notes/today-logged-iphonexsmax-ios18.png" width="200" alt="Today"></td>
-    <td align="center"><img src="notes/exercise-composer-iphonexsmax-ios18.png" width="200" alt="Logging sets"></td>
-    <td align="center"><img src="notes/history-iphonexsmax-ios18.png" width="200" alt="History"></td>
-    <td align="center"><img src="notes/progress-pullups-iphonexsmax-ios18.png" width="200" alt="Progress"></td>
+    <td align="center"><img src="docs/images/today.png" width="200" alt="Today"></td>
+    <td align="center"><img src="docs/images/exercise.png" width="200" alt="Logging sets"></td>
+    <td align="center"><img src="docs/images/history.png" width="200" alt="History"></td>
+    <td align="center"><img src="docs/images/progress.png" width="200" alt="Progress"></td>
   </tr>
   <tr>
     <td align="center"><b>Today</b>: the day's exercises and totals</td>
@@ -18,26 +18,20 @@ It's a native SwiftUI build of the Claude Design prototype `Workout Tracker.dc.h
     <td align="center"><b>Progress</b>: one exercise's trend</td>
   </tr>
   <tr>
-    <td align="center"><img src="notes/settings-drip-iphonexsmax-ios18.png" width="200" alt="Settings"></td>
-    <td align="center"><img src="notes/day-drip-iphonexsmax-ios18.png" width="200" alt="A day in Drip"></td>
-    <td align="center"><img src="notes/exercise-drip-iphonexsmax-ios18.png" width="200" alt="Logging sets in Drip"></td>
-    <td align="center"><img src="notes/progress-drip-iphonexsmax-ios18.png" width="200" alt="Progress in Drip"></td>
+    <td align="center"><img src="docs/images/settings.png" width="200" alt="Settings"></td>
+    <td align="center"><img src="docs/images/theme-dark.png" width="200" alt="A day in Dark"></td>
+    <td align="center"><img src="docs/images/theme-drip.png" width="200" alt="A day in Drip"></td>
+    <td align="center"><img src="docs/images/theme-ember.png" width="200" alt="A day in Ember"></td>
   </tr>
   <tr>
     <td align="center"><b>Settings</b>: theme, ‹ ›, weight step</td>
-    <td align="center" colspan="3">The <b>Drip</b> theme</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="notes/day-dark-iphonexsmax-ios18.png" width="200" alt="A day in Dark"></td>
-    <td align="center"><img src="notes/progress-dark-iphonexsmax-ios18.png" width="200" alt="Progress in Dark"></td>
-    <td align="center"><img src="notes/day-ember-iphonexsmax-ios18.png" width="200" alt="A day in Ember"></td>
-    <td align="center"><img src="notes/history-ember-iphonexsmax-ios18.png" width="200" alt="History in Ember"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2">The <b>Dark</b> theme</td>
-    <td align="center" colspan="2">The <b>Ember</b> theme</td>
+    <td align="center">The <b>Dark</b> theme</td>
+    <td align="center">The <b>Drip</b> theme</td>
+    <td align="center">The <b>Ember</b> theme</td>
   </tr>
 </table>
+
+The screenshots are the manual's: my own sets, with generic notes in place of mine.
 
 For a walkthrough of every screen, see the [user manual](docs/manual.md).
 
@@ -95,6 +89,6 @@ xcodebuild test -project WorkoutTracker.xcodeproj -scheme WorkoutTracker \
 ## Notes
 
 - `design/` is the Claude Design export (v10: v3 added the date picker, v4 swiping between days and opening a day from Progress, v5 the ‹ › day buttons and exercise notes, v6 Barbell Squats and dropped swiping, v7 Settings, the Drip theme and the new exercise order, v8 the Dark and Drip Alt themes, v9 Ember in place of Drip Alt, v10 Hip Thrust, with a workout on 11/30, and the HA Crunch chip): open `Workout Tracker.dc.html` in a browser to try the prototype.
-- `docs/manual.md` is the user manual. Its pictures in `docs/images` were taken from my own sets, with generic notes in place of mine, by `sh scripts/manual-screenshots.sh <workouts.json>`, which draws the iPhone frame round them with `scripts/frame-screenshot.swift`. The log itself isn't in the repo.
+- `docs/manual.md` is the user manual. Its pictures in `docs/images`, also used above, were taken from my own sets, with generic notes in place of mine, by `sh scripts/manual-screenshots.sh <workouts.json>`, which draws the iPhone frame round them with `scripts/frame-screenshot.swift`. The log itself isn't in the repo.
 - `scripts/make-seed.sh` regenerates the starting log from the prototype. `scripts/make-icon.swift` draws the app icon.
 - Open Sans and Inter are bundled from Google Fonts (SIL Open Font License).
